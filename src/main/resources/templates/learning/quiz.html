@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: shell('CBT 연습','learn',~{::main})}">
+<body><main id="main" class="stack">
+<header class="page-heading"><h1>CBT 연습</h1></header>
+<section class="panel stack">
+    <h2 th:text="${quiz.concept().label()}"></h2>
+    <p th:text="${quiz.question()}"></p>
+    <th:block th:if="${quiz.correct() == null}">
+        <details><summary>힌트 보기</summary><p th:text="${quiz.hint()}"></p></details>
+        <form class="filter" method="post" th:action="@{/learn/quiz/{id}(id=${quiz.id()})}">
+            <label>정답<input name="answer" type="number" inputmode="numeric" min="-1000000" max="1000000" required></label>
+            <button class="primary">제출</button>
+        </form>
+    </th:block>
+    <th:block th:unless="${quiz.correct() == null}">
+        <strong role="status" th:text="${quiz.correct() ? '정답입니다.' : '다시 연습해 보세요.'}"></strong>
+        <p th:text="${quiz.explanation()}"></p>
+        <form method="post" th:action="@{/learn/quiz}"><button name="concept" th:value="${quiz.concept()}">비슷한 문제 풀기</button></form>
+    </th:block>
+</section>
+</main></body></html>

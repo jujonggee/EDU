@@ -1,0 +1,301 @@
+[
+  {
+    "seriesKey": "tb-5868-1",
+    "revision": 1,
+    "grade": 10,
+    "semester": 1,
+    "subject": "KOREAN",
+    "course": "공통국어",
+    "publisher": "비상교육",
+    "bookTitle": "공통국어1",
+    "editionLabel": "2022 개정 · 초판 기준",
+    "sourceUrl": "https://www.textbook.or.kr/textbook/detail.do?textbookId=5868",
+    "releasedOn": "2025-03-01",
+    "topics": [
+      {
+        "topic": "시의 비유와 화자의 시선",
+        "scope": "시의 비유와 화자의 시선에 대한 해당 학년의 교과 보충 학습. 교재 원문 대신 새로운 사례를 사용합니다."
+      },
+      {
+        "topic": "한 편의 새 시와 문학 표현을 읽는 활동",
+        "scope": "학습한 개념을 다른 사례와 문제에 적용합니다."
+      }
+    ]
+  },
+  {
+    "seriesKey": "tb-5814-1",
+    "revision": 1,
+    "grade": 10,
+    "semester": 1,
+    "subject": "KOREAN",
+    "course": "공통국어",
+    "publisher": "천재교과서",
+    "bookTitle": "공통국어1",
+    "editionLabel": "2022 개정 · 초판 기준",
+    "sourceUrl": "https://www.textbook.or.kr/textbook/detail.do?textbookId=5814",
+    "releasedOn": "2025-03-01",
+    "topics": [
+      {
+        "topic": "인물의 시선과 장면",
+        "scope": "인물의 시선과 장면에 대한 해당 학년의 교과 보충 학습. 교재 원문 대신 새로운 사례를 사용합니다."
+      },
+      {
+        "topic": "인물의 시점 비교 활동",
+        "scope": "학습한 개념을 다른 사례와 문제에 적용합니다."
+      }
+    ]
+  },
+  {
+    "seriesKey": "tb-7030-1",
+    "revision": 1,
+    "grade": 10,
+    "semester": 1,
+    "subject": "KOREAN",
+    "course": "공통국어",
+    "publisher": "미래엔",
+    "bookTitle": "공통국어1",
+    "editionLabel": "2022 개정 · 초판 기준",
+    "sourceUrl": "https://www.textbook.or.kr/textbook/detail.do?textbookId=7030",
+    "releasedOn": "2025-03-01",
+    "topics": [
+      {
+        "topic": "장면의 배열과 긴장",
+        "scope": "장면의 배열과 긴장에 대한 해당 학년의 교과 보충 학습. 교재 원문 대신 새로운 사례를 사용합니다."
+      },
+      {
+        "topic": "장면의 배열과 읽기",
+        "scope": "학습한 개념을 다른 사례와 문제에 적용합니다."
+      }
+    ]
+  },
+  {
+    "seriesKey": "tb-5862-1",
+    "revision": 1,
+    "grade": 10,
+    "semester": 1,
+    "subject": "KOREAN",
+    "course": "공통국어",
+    "publisher": "지학사",
+    "bookTitle": "공통국어1",
+    "editionLabel": "2022 개정 · 초판 기준",
+    "sourceUrl": "https://www.textbook.or.kr/textbook/detail.do?textbookId=5862",
+    "releasedOn": "2025-03-01",
+    "topics": [
+      {
+        "topic": "대조로 인물 변화 읽기",
+        "scope": "대조로 인물 변화 읽기에 대한 해당 학년의 교과 보충 학습. 교재 원문 대신 새로운 사례를 사용합니다."
+      },
+      {
+        "topic": "서사 근거의 선택과 분석",
+        "scope": "학습한 개념을 다른 사례와 문제에 적용합니다."
+      }
+    ]
+  },
+  {
+    "seriesKey": "tb-5794-2",
+    "revision": 1,
+    "grade": 10,
+    "semester": 2,
+    "subject": "ENGLISH",
+    "course": "공통영어",
+    "publisher": "미래엔",
+    "bookTitle": "공통영어2",
+    "editionLabel": "2022 개정 · 초판 기준",
+    "sourceUrl": "https://www.textbook.or.kr/textbook/detail.do?textbookId=5794",
+    "releasedOn": "2025-03-01",
+    "topics": [
+      {
+        "topic": "대조 연결어와 해석",
+        "scope": "대조 연결어와 해석에 대한 해당 학년의 교과 보충 학습. 교재 원문 대신 새로운 사례를 사용합니다."
+      },
+      {
+        "topic": "대조 관계와 자연스러운 요약",
+        "scope": "학습한 개념을 다른 사례와 문제에 적용합니다."
+      }
+    ]
+  },
+  {
+    "seriesKey": "tb-5852-2",
+    "revision": 1,
+    "grade": 10,
+    "semester": 2,
+    "subject": "ENGLISH",
+    "course": "공통영어",
+    "publisher": "YBM",
+    "bookTitle": "공통영어2",
+    "editionLabel": "2022 개정 · 초판 기준",
+    "sourceUrl": "https://www.textbook.or.kr/textbook/detail.do?textbookId=5852",
+    "releasedOn": "2025-03-01",
+    "topics": [
+      {
+        "topic": "조건과 결과 추론",
+        "scope": "조건과 결과 추론에 대한 해당 학년의 교과 보충 학습. 교재 원문 대신 새로운 사례를 사용합니다."
+      },
+      {
+        "topic": "조건 표현을 사용한 전달",
+        "scope": "학습한 개념을 다른 사례와 문제에 적용합니다."
+      }
+    ]
+  },
+  {
+    "seriesKey": "tb-7369-2",
+    "revision": 1,
+    "grade": 10,
+    "semester": 2,
+    "subject": "ENGLISH",
+    "course": "공통영어",
+    "publisher": "동아출판",
+    "bookTitle": "공통영어2",
+    "editionLabel": "2022 개정 · 초판 기준",
+    "sourceUrl": "https://www.textbook.or.kr/textbook/detail.do?textbookId=7369",
+    "releasedOn": "2025-03-01",
+    "topics": [
+      {
+        "topic": "자료의 일반화 범위",
+        "scope": "자료의 일반화 범위에 대한 해당 학년의 교과 보충 학습. 교재 원문 대신 새로운 사례를 사용합니다."
+      },
+      {
+        "topic": "수량 표현의 의미와 요약",
+        "scope": "학습한 개념을 다른 사례와 문제에 적용합니다."
+      }
+    ]
+  },
+  {
+    "seriesKey": "tb-6273-2",
+    "revision": 1,
+    "grade": 10,
+    "semester": 2,
+    "subject": "ENGLISH",
+    "course": "공통영어",
+    "publisher": "천재교과서",
+    "bookTitle": "공통영어2",
+    "editionLabel": "2022 개정 · 초판 기준",
+    "sourceUrl": "https://www.textbook.or.kr/textbook/detail.do?textbookId=6273",
+    "releasedOn": "2025-03-01",
+    "topics": [
+      {
+        "topic": "문장 사이의 원인 연결",
+        "scope": "문장 사이의 원인 연결에 대한 해당 학년의 교과 보충 학습. 교재 원문 대신 새로운 사례를 사용합니다."
+      },
+      {
+        "topic": "이유를 제시하는 쓰기",
+        "scope": "학습한 개념을 다른 사례와 문제에 적용합니다."
+      }
+    ]
+  },
+  {
+    "seriesKey": "tb-catalog-mk2-mirae",
+    "revision": 1,
+    "grade": 7,
+    "semester": 2,
+    "subject": "KOREAN",
+    "course": "국어",
+    "publisher": "미래엔",
+    "bookTitle": "국어1-2",
+    "editionLabel": "2022 개정 · 초판 기준",
+    "sourceUrl": "https://www.textbook.or.kr/textbookUpCompare/listCurrent.do?pageIndex=16&searchFlag=Y",
+    "releasedOn": "2025-03-01",
+    "topics": [
+      {
+        "topic": "온라인 말의 맥락",
+        "scope": "온라인 말의 맥락에 대한 해당 학년의 교과 보충 학습. 교재 원문 대신 새로운 사례를 사용합니다."
+      },
+      {
+        "topic": "대상과 상황을 고려한 의사소통",
+        "scope": "학습한 개념을 다른 사례와 문제에 적용합니다."
+      }
+    ]
+  },
+  {
+    "seriesKey": "tb-catalog-hsoc1-chunjae",
+    "revision": 1,
+    "grade": 10,
+    "semester": 1,
+    "subject": "SOCIAL",
+    "course": "통합사회",
+    "publisher": "천재교과서",
+    "bookTitle": "통합사회1",
+    "editionLabel": "2022 개정 · 초판 기준",
+    "sourceUrl": "https://www.textbook.or.kr/textbookUpCompare/listCurrent.do?pageIndex=13&searchFlag=Y",
+    "releasedOn": "2025-03-01",
+    "topics": [
+      {
+        "topic": "통합적 관점의 지역 이해",
+        "scope": "통합적 관점의 지역 이해에 대한 해당 학년의 교과 보충 학습. 교재 원문 대신 새로운 사례를 사용합니다."
+      },
+      {
+        "topic": "다양한 관점의 질문 만들기",
+        "scope": "학습한 개념을 다른 사례와 문제에 적용합니다."
+      }
+    ]
+  },
+  {
+    "seriesKey": "tb-catalog-hsoc1-mirae",
+    "revision": 1,
+    "grade": 10,
+    "semester": 1,
+    "subject": "SOCIAL",
+    "course": "통합사회",
+    "publisher": "미래엔",
+    "bookTitle": "통합사회1",
+    "editionLabel": "2022 개정 · 초판 기준",
+    "sourceUrl": "https://www.textbook.or.kr/textbookUpCompare/listCurrent.do?pageIndex=35&searchFlag=Y",
+    "releasedOn": "2025-03-01",
+    "topics": [
+      {
+        "topic": "생활 환경과 접근성",
+        "scope": "생활 환경과 접근성에 대한 해당 학년의 교과 보충 학습. 교재 원문 대신 새로운 사례를 사용합니다."
+      },
+      {
+        "topic": "정주 환경과 지역별 조건 탐구",
+        "scope": "학습한 개념을 다른 사례와 문제에 적용합니다."
+      }
+    ]
+  },
+  {
+    "seriesKey": "tb-catalog-msoc1-donga",
+    "revision": 1,
+    "grade": 7,
+    "semester": 1,
+    "subject": "SOCIAL",
+    "course": "사회",
+    "publisher": "동아출판",
+    "bookTitle": "사회①",
+    "editionLabel": "2022 개정 · 초판 기준",
+    "sourceUrl": "https://www.textbook.or.kr/textbookUpCompare/listCurrent.do?pageIndex=1&searchFlag=Y",
+    "releasedOn": "2025-03-01",
+    "topics": [
+      {
+        "topic": "지도 정보와 사회 탐구",
+        "scope": "지도 정보와 사회 탐구에 대한 해당 학년의 교과 보충 학습. 교재 원문 대신 새로운 사례를 사용합니다."
+      },
+      {
+        "topic": "위치와 공간 자료를 활용한 설명",
+        "scope": "학습한 개념을 다른 사례와 문제에 적용합니다."
+      }
+    ]
+  },
+  {
+    "seriesKey": "tb-catalog-psci52-mirae",
+    "revision": 1,
+    "grade": 5,
+    "semester": 2,
+    "subject": "SCIENCE",
+    "course": "과학",
+    "publisher": "미래엔",
+    "bookTitle": "과학5-2",
+    "editionLabel": "2022 개정 · 초판 기준",
+    "sourceUrl": "https://www.textbook.or.kr/textbookUpCompare/listCurrent.do?pageIndex=27&searchFlag=Y",
+    "releasedOn": "2026-08-15",
+    "topics": [
+      {
+        "topic": "생활에서 에너지 절약 계획",
+        "scope": "생활에서 에너지 절약 계획에 대한 해당 학년의 교과 보충 학습. 교재 원문 대신 새로운 사례를 사용합니다."
+      },
+      {
+        "topic": "생활 속 자원과 에너지 이용",
+        "scope": "학습한 개념을 다른 사례와 문제에 적용합니다."
+      }
+    ]
+  }
+]

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: shell('계정 설정','settings',~{::main})}">
+<body><main id="main" class="stack">
+    <header class="page-heading"><div><h1>계정 설정</h1></div></header>
+    <section th:if="${passkeysEnabled and delegatedLogin != true}" class="panel stack" data-passkey-panel>
+        <h2>지문·패스키 로그인</h2>
+        <p>이 기기의 지문, 얼굴 또는 화면 잠금으로 로그인할 수 있도록 패스키를 등록합니다.</p>
+        <form method="post" th:action="@{/settings/passkeys/register/options}" class="filter" data-passkey-registration>
+            <label>현재 비밀번호<input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+            <button type="submit" disabled data-passkey-action="register" th:data-options="@{/settings/passkeys/register/options}"
+                    th:data-submit="@{/settings/passkeys/register}">이 기기에 등록</button>
+        </form>
+        <p class="muted" role="status" data-passkey-status hidden></p>
+        <ul class="item-list" th:unless="${#lists.isEmpty(registeredPasskeys)}">
+            <li th:each="credential, stat : ${registeredPasskeys}">
+                <span th:text="|등록된 패스키 ${#numbers.formatInteger(stat.count,1,'COMMA')}|"></span>
+                <button type="button" class="danger" data-passkey-action="delete" th:data-credential="${credential}"
+                        th:data-submit="@{/settings/passkeys/delete}">삭제</button>
+            </li>
+        </ul>
+    </section><p class="panel" th:unless="${passkeysEnabled}">패스키 설정은 등록된 HTTPS 주소에서 사용할 수 있습니다.</p></main></body></html>

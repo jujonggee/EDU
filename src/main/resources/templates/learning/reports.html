@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: shell('학습 리포트','reports',~{::main})}">
+<body><main id="main" class="stack">
+<header class="page-heading"><h1>학습 리포트</h1></header>
+<section class="panel stack">
+    <form class="filter" method="get" th:action="@{/reports}">
+        <label th:unless="${students.isEmpty()}">학생<select name="student">
+            <option th:each="s : ${students}" th:value="${s.id()}" th:text="${s.name()}" th:selected="${s.id() == selected}"></option>
+        </select></label>
+        <label>조회 기간<select name="days"><option value="7" th:selected="${days == 7}">최근 7일</option><option value="30" th:selected="${days == 30}">최근 30일</option></select></label>
+        <button>조회</button>
+    </form>
+    <p th:if="${progress == null}">연결된 학생 계정이 없습니다.</p>
+    <th:block th:if="${progress != null}">
+        <h2>학년별 단원 학습</h2>
+        <p th:if="${courseSummary.isEmpty()}" class="muted">이 기간에 제출한 단원 확인 문제가 없습니다.</p>
+        <div class="table-wrap" th:unless="${courseSummary.isEmpty()}"><table>
+            <thead><tr><th>교과</th><th>학습한 단원</th><th>제출 횟수</th><th>정답률</th></tr></thead>
+            <tbody><tr th:each="row : ${courseSummary}">
+                <th scope="row" th:text="${row.subject().label()}"></th>
+                <td th:text="${row.units()}"></td><td th:text="${row.attempts()}"></td>
+                <td th:text="|${row.percent()}%|"></td>
+            </tr></tbody>
+        </table></div>
+        <h2>개념별 풀이</h2>
+        <div class="table-wrap"><table>
+            <thead><tr><th>개념</th><th>풀이</th><th>정답률</th><th>평균 시간</th></tr></thead>
+            <tbody><tr th:each="row : ${progress}">
+                <th scope="row" th:text="${row.concept().label()}"></th>
+                <td th:text="${row.attempts()}"></td><td th:text="${row.attempts() == 0 ? '—' : row.percent() + '%'}"></td>
+                <td th:text="${row.attempts() == 0 ? '—' : row.seconds() + '초'}"></td>
+            </tr></tbody>
+        </table></div>
+        <p>다음 연습 추천 <strong th:text="${next.label()}"></strong></p>
+    </th:block>
+</section>
+</main></body></html>

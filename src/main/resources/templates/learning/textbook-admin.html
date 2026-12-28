@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: shell('판본·AI 생성 관리','admin',~{::main})}">
+<body><main id="main" class="stack">
+    <header class="page-heading"><h1>판본·AI 생성 관리</h1><a th:href="@{/learn/textbooks}">교재 학습</a></header>
+    <section class="panel stack">
+        <h2>자동 처리 상태</h2>
+        <p th:text="${aiStatus}"></p>
+        <p th:text="${feedStatus}"></p>
+        <div class="stats" aria-label="단원 생성 현황">
+            <div class="stat" th:each="row : ${counts}">
+                <span th:text="${{ 'QUEUED':'생성 대기', 'RUNNING':'생성 중', 'READY':'생성 완료', 'FAILED':'실패' }[row.state()]}"></span>
+                <strong th:text="|${row.count()}개 단원|"></strong>
+            </div>
+        </div>
+        <div class="actions">
+            <form method="post" th:action="@{/admin/curriculum/sync}"><button>판본 목록 다시 확인</button></form>
+            <form method="post" th:action="@{/admin/curriculum/retry}"><button>실패 단원 재시도</button></form>
+        </div>
+    </section>
+    <section class="panel stack">
+        <h2>교재 판본 등록</h2>
+        <p>출처와 단원 범위를 확인한 교재 목록을 JSON 배열로 입력하세요. 같은 교재의 개정판은 기존 계열 키를 그대로 쓰고 판 번호를 올립니다.</p>
+        <form class="stack" method="post" th:action="@{/admin/curriculum/import}">
+            <label>교재 목록<textarea name="manifest" rows="14" required spellcheck="false"></textarea></label>
+            <div><button class="primary">판본 등록</button></div>
+        </form>
+    </section>
+</main></body></html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: shell('학년별 필독서','reading',~{::main})}">
+<body><main id="main" class="stack">
+    <header class="study-hero">
+        <div>
+            <p class="study-kicker" th:text="${grade.label()}"></p>
+            <h1>학년별 필독서</h1>
+            <p>추천 작품을 읽고 독후 질문에 답해 보세요.</p>
+        </div>
+    </header>
+    <section class="panel stack" aria-label="필독서 학년 선택">
+        <form class="filter" method="get" th:action="@{/learn/reading}">
+            <label>학년<select name="grade">
+                <optgroup th:each="school : ${schools}" th:label="${school.label()}">
+                    <option th:each="option : ${school.grades()}" th:value="${option.number()}"
+                            th:selected="${option.number() == grade.number()}" th:text="${option.label()}"></option>
+                </optgroup>
+            </select></label>
+            <button class="primary" type="submit">필독서 보기</button>
+        </form>
+    </section>
+    <section class="panel stack" th:with="stats=${readingProgress[book.unitId()]}">
+        <div class="section-head"><h2>추천 작품</h2>
+            <span class="muted" th:text="${stats == null ? '독후 활동 미제출' : '최고 ' + stats.bestPercent() + '%'}"></span>
+        </div>
+        <article class="study-tile" data-subject="READING">
+            <div class="study-tile-top">
+                <span class="study-subject" th:text="${book.genre()}"></span>
+                <span class="muted" th:text="${book.author()}"></span>
+            </div>
+            <h3 th:text="${book.title()}"></h3>
+            <p th:text="${book.focus()}"></p>
+            <div class="actions">
+                <a class="button primary" th:href="@{/learn/course/{id}(id=${book.unitId()})}">미리 읽기·독후 활동</a>
+                <a class="button" th:href="${book.source()}" th:text="${book.sourceLabel()}"></a>
+            </div>
+        </article>
+    </section>
+    <section class="panel stack">
+        <h2>함께 읽을 글</h2>
+        <ul class="item-list">
+            <li th:each="unit : ${originals}">
+                <a th:href="@{/learn/course/{id}(id=${unit.id()})}" th:text="${unit.title()}"></a>
+                <span class="muted" th:text="${unit.skill()}"></span>
+            </li>
+        </ul>
+    </section>
+</main></body></html>

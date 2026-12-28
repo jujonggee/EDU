@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{common/layout :: shell(${selection.edition().bookTitle()},'textbooks',~{::main})}">
+<body><main id="main" class="stack" th:with="edition=${selection.edition()}">
+    <a class="study-back" th:href="@{/learn/textbooks(grade=${grade.number()},semester=${edition.semester()},course=${edition.course()})}">← 교재 목록</a>
+    <header class="study-hero">
+        <div><p class="study-kicker" th:text="|${grade.label()} · ${edition.semester()}학기 · ${edition.course()}|"></p>
+            <h1 th:text="${edition.bookTitle()}"></h1>
+            <p th:text="|${edition.publisher()} · ${edition.editionLabel()}|"></p></div>
+        <a class="button" th:href="${edition.sourceUrl()}">판본·교육과정 출처</a>
+    </header>
+    <section class="panel stack" th:if="${starterLesson != null}">
+        <div class="section-head"><h2>바로 학습할 수 있는 AI 기본 단원</h2>
+            <a class="button primary" th:href="@{/learn/course/{id}(id=${starterLesson.id()},editionId=${edition.id()})}" th:text="${starterLesson.title()}"></a>
+        </div>
+    </section>
+    <section class="panel stack">
+        <h2>학습 단원</h2>
+        <p th:unless="${edition.published()}" class="muted">추가 단원별 콘텐츠를 준비하고 있습니다.</p>
+        <ol class="item-list">
+            <li th:each="unit : ${selection.units()}">
+                <strong th:text="${unit.topic()}"></strong>
+                <a th:if="${edition.published() or (edition.revision() == 1 and unit.state() == 'READY')}" class="button primary"
+                   th:href="@{/learn/course/{id}(id=|book-${unit.id()}|)}">학습 시작</a>
+                <span th:unless="${edition.published() or (edition.revision() == 1 and unit.state() == 'READY')}" class="muted"
+                      th:text="${unit.state() == 'FAILED' ? '생성 재시도 필요' : '준비 중'}"></span>
+            </li>
+        </ol>
+    </section>
+    <section class="panel stack" th:if="${editions.size() > 1}">
+        <h2>판본 이력</h2>
+        <ul class="item-list">
+            <li th:each="item : ${editions}">
+                <a th:href="@{/learn/textbooks/{id}(id=${item.id()})}" th:text="${item.editionLabel()}"
+                   th:attr="aria-current=${item.id() == edition.id() ? 'page' : null}"></a>
+                <small th:text="|${item.releasedOn()} · ${item.published() ? '학습 가능' : '준비 중'}|"></small>
+            </li>
+        </ul>
+    </section>
+</main></body></html>

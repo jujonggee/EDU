@@ -1,0 +1,207 @@
+[
+  {
+    "seriesKey": "tb-7264-2",
+    "revision": 1,
+    "grade": 6,
+    "semester": 2,
+    "subject": "MATH",
+    "course": "수학",
+    "publisher": "미래엔",
+    "bookTitle": "수학6-2",
+    "editionLabel": "2022 개정 · 초판 기준",
+    "sourceUrl": "https://www.textbook.or.kr/textbook/detail.do?textbookId=7264",
+    "releasedOn": "2026-08-15",
+    "topics": [
+      {
+        "topic": "분수의 나눗셈",
+        "scope": "수학 학습 범위 중 분수의 나눗셈 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      },
+      {
+        "topic": "비례식과 비례배분",
+        "scope": "수학 학습 범위 중 비례식과 비례배분 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      },
+      {
+        "topic": "원의 넓이",
+        "scope": "수학 학습 범위 중 원의 넓이 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      }
+    ]
+  },
+  {
+    "seriesKey": "tb-5773-1",
+    "revision": 1,
+    "grade": 10,
+    "semester": 1,
+    "subject": "MATH",
+    "course": "공통수학",
+    "publisher": "YBM",
+    "bookTitle": "공통수학1",
+    "editionLabel": "2022 개정 · 초판 기준",
+    "sourceUrl": "https://www.textbook.or.kr/textbook/detail.do?textbookId=5773",
+    "releasedOn": "2025-03-01",
+    "topics": [
+      {
+        "topic": "다항식의 연산",
+        "scope": "공통수학 학습 범위 중 다항식의 연산 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      },
+      {
+        "topic": "방정식과 부등식",
+        "scope": "공통수학 학습 범위 중 방정식과 부등식 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      },
+      {
+        "topic": "경우의 수",
+        "scope": "공통수학 학습 범위 중 경우의 수 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      },
+      {
+        "topic": "행렬",
+        "scope": "공통수학 학습 범위 중 행렬 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      }
+    ]
+  },
+  {
+    "seriesKey": "tb-6133-1",
+    "revision": 1,
+    "grade": 10,
+    "semester": 1,
+    "subject": "MATH",
+    "course": "공통수학",
+    "publisher": "지학사",
+    "bookTitle": "공통수학1",
+    "editionLabel": "2022 개정 · 초판 기준",
+    "sourceUrl": "https://www.textbook.or.kr/textbook/detail.do?textbookId=6133",
+    "releasedOn": "2025-03-01",
+    "topics": [
+      {
+        "topic": "다항식의 연산",
+        "scope": "공통수학 학습 범위 중 다항식의 연산 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      },
+      {
+        "topic": "방정식과 부등식",
+        "scope": "공통수학 학습 범위 중 방정식과 부등식 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      },
+      {
+        "topic": "경우의 수",
+        "scope": "공통수학 학습 범위 중 경우의 수 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      },
+      {
+        "topic": "행렬",
+        "scope": "공통수학 학습 범위 중 행렬 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      }
+    ]
+  },
+  {
+    "seriesKey": "tb-5765-1",
+    "revision": 1,
+    "grade": 10,
+    "semester": 1,
+    "subject": "MATH",
+    "course": "공통수학",
+    "publisher": "천재교과서",
+    "bookTitle": "공통수학1",
+    "editionLabel": "2022 개정 · 초판 기준",
+    "sourceUrl": "https://www.textbook.or.kr/textbook/detail.do?textbookId=5765",
+    "releasedOn": "2025-03-01",
+    "topics": [
+      {
+        "topic": "다항식의 연산",
+        "scope": "공통수학 학습 범위 중 다항식의 연산 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      },
+      {
+        "topic": "방정식과 부등식",
+        "scope": "공통수학 학습 범위 중 방정식과 부등식 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      },
+      {
+        "topic": "경우의 수",
+        "scope": "공통수학 학습 범위 중 경우의 수 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      },
+      {
+        "topic": "행렬",
+        "scope": "공통수학 학습 범위 중 행렬 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      }
+    ]
+  },
+  {
+    "seriesKey": "tb-5923-1",
+    "revision": 1,
+    "grade": 10,
+    "semester": 1,
+    "subject": "MATH",
+    "course": "공통수학",
+    "publisher": "동아출판",
+    "bookTitle": "공통수학1",
+    "editionLabel": "2022 개정 · 초판 기준",
+    "sourceUrl": "https://www.textbook.or.kr/textbook/detail.do?textbookId=5923",
+    "releasedOn": "2025-03-01",
+    "topics": [
+      {
+        "topic": "다항식의 연산",
+        "scope": "공통수학 학습 범위 중 다항식의 연산 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      },
+      {
+        "topic": "방정식과 부등식",
+        "scope": "공통수학 학습 범위 중 방정식과 부등식 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      },
+      {
+        "topic": "경우의 수",
+        "scope": "공통수학 학습 범위 중 경우의 수 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      },
+      {
+        "topic": "행렬",
+        "scope": "공통수학 학습 범위 중 행렬 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      }
+    ]
+  },
+  {
+    "seriesKey": "tb-6260-1",
+    "revision": 1,
+    "grade": 10,
+    "semester": 1,
+    "subject": "MATH",
+    "course": "공통수학",
+    "publisher": "비상교육",
+    "bookTitle": "공통수학1",
+    "editionLabel": "2022 개정 · 초판 기준",
+    "sourceUrl": "https://www.textbook.or.kr/textbook/detail.do?textbookId=6260",
+    "releasedOn": "2025-03-01",
+    "topics": [
+      {
+        "topic": "다항식의 연산",
+        "scope": "공통수학 학습 범위 중 다항식의 연산 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      },
+      {
+        "topic": "방정식과 부등식",
+        "scope": "공통수학 학습 범위 중 방정식과 부등식 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      },
+      {
+        "topic": "경우의 수",
+        "scope": "공통수학 학습 범위 중 경우의 수 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      },
+      {
+        "topic": "행렬",
+        "scope": "공통수학 학습 범위 중 행렬 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      }
+    ]
+  },
+  {
+    "seriesKey": "tb-7368-1",
+    "revision": 1,
+    "grade": 10,
+    "semester": 1,
+    "subject": "ENGLISH",
+    "course": "공통영어",
+    "publisher": "동아출판",
+    "bookTitle": "공통영어1",
+    "editionLabel": "2022 개정 · 초판 기준",
+    "sourceUrl": "https://www.textbook.or.kr/textbook/detail.do?textbookId=7368",
+    "releasedOn": "2025-03-01",
+    "topics": [
+      {
+        "topic": "핵심 정보와 글의 흐름",
+        "scope": "공통영어 학습 범위 중 핵심 정보와 글의 흐름 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      },
+      {
+        "topic": "의견과 근거를 전달하는 영어",
+        "scope": "공통영어 학습 범위 중 의견과 근거를 전달하는 영어 개념과 적용. 교재 서지와 연결하는 자체 학습 단원이며, 원문·목차 전체를 재현하지 않습니다."
+      }
+    ]
+  }
+]

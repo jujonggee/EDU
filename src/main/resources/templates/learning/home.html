@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: shell('오늘의 학습','learn',~{::main})}">
+<body><main id="main" class="stack">
+<header class="study-hero">
+    <div><p class="study-kicker">초등 1학년부터 고등 3학년까지</p>
+        <h1>오늘의 학습</h1><p>학년을 고르고, 한 단원씩 개념과 독해를 익혀 보세요.</p>
+    </div>
+    <div class="study-progress">
+        <span th:text="${grade.label()}"></span>
+        <strong th:text="|${finishedUnits} / ${unitCount} 단원|"></strong>
+        <progress th:value="${finishedUnits}" th:max="${unitCount}" aria-label="선택 학년 풀이 진행률"></progress>
+    </div>
+</header>
+<section class="panel stack" aria-labelledby="study-library">
+    <div class="section-head">
+        <h2 id="study-library">학년별 학습</h2>
+        <div class="actions">
+            <a class="button primary" th:href="@{/learn/textbooks(grade=${grade.number()})}">전과목 학습</a>
+            <a class="button" th:href="@{/learn/reading(grade=${grade.number()})}">필독서</a>
+            <a th:if="${menuAccess['REPORTS']}" th:href="@{/reports}">학습 리포트</a>
+        </div>
+    </div>
+    <form class="filter" method="get" th:action="@{/learn}">
+        <label>학년<select name="grade">
+            <optgroup th:each="school : ${schools}" th:label="${school.label()}">
+                <option th:each="option : ${school.grades()}"
+                        th:value="${option.number()}" th:selected="${option.number() == grade.number()}" th:text="${option.label()}"></option>
+            </optgroup>
+        </select></label>
+        <input th:if="${subject?.name() == 'READING' or subject?.name() == 'MATH'}" type="hidden" name="subject" th:value="${subject}">
+        <button type="submit">학년 보기</button>
+    </form>
+    <nav class="study-tabs" aria-label="교과 선택">
+        <a th:href="@{/learn(grade=${grade.number()})}" th:attr="aria-current=${subject == null ? 'page' : null}">전체</a>
+        <a th:each="item : ${subjects}" th:href="@{/learn(grade=${grade.number()},subject=${item.name()})}"
+           th:attr="aria-current=${item == subject ? 'page' : null}" th:text="${item.label()}"></a>
+    </nav>
+    <p th:if="${units.isEmpty()}" class="muted">이 학년의 선택 교과에 등록된 단원이 없습니다. 전체 단원을 확인해 보세요.</p>
+    <div class="study-grid">
+        <article class="study-tile" th:each="unit : ${units}" th:attr="data-subject=${unit.subject()}"
+                 th:with="stats=${unitProgress[unit.id()]}">
+            <div class="study-tile-top"><span class="study-subject" th:text="${unit.subject().label()}"></span>
+                <span class="muted" th:text="|${unit.minutes()}분 · ${unit.questions().size()}문항|"></span></div>
+            <h3 th:text="${unit.title()}"></h3>
+            <p th:text="${unit.goal()}"></p>
+            <div class="study-tile-bottom">
+                <a class="button primary" th:href="@{/learn/course/{id}(id=${unit.id()})}"
+                   th:text="${stats == null ? '학습 시작' : '다시 학습'}"
+                   th:attr="aria-label=|${unit.title()} ${stats == null ? '학습 시작' : '다시 학습'}|"></a>
+                <span class="muted" th:text="${stats == null ? '미학습' : '최고 ' + stats.bestPercent() + '%'}"></span>
+            </div>
+        </article>
+    </div>
+</section>
+<section class="panel stack">
+    <h2>추천 연습</h2>
+    <p>최근 30일 풀이 결과를 반영합니다. <strong th:text="${next.label()}"></strong></p>
+    <form method="post" th:action="@{/learn/quiz}"><button class="primary" name="concept" th:value="${next}">추천 연습 시작</button></form>
+    <form class="filter" method="post" th:action="@{/learn/quiz}">
+        <label>개념 선택<select name="concept"><option th:each="c : ${concepts}" th:value="${c}" th:text="${c.label()}"></option></select></label>
+        <button>선택한 개념 연습</button>
+    </form>
+</section>
+<section class="panel stack">
+    <div class="section-head"><h2>공개 강의</h2><span th:text="|${completed} / ${#lists.size(lessons)}강 완료|"></span></div>
+    <ul class="item-list">
+        <li th:each="lesson : ${lessons}">
+            <strong><a th:href="@{/learn/lessons/{id}(id=${lesson.id()})}" th:text="${lesson.title()}"></a></strong>
+            <small th:text="${lesson.completed() ? '완료' : lesson.concept().label()}"></small>
+        </li>
+    </ul>
+</section>
+</main></body></html>

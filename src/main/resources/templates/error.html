@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: shell('요청 확인','error',~{::main})}">
+<body><main id="main" class="auth-card">
+    <h1>요청을 확인해 주세요</h1>
+    <p th:text="${feedback ?: '처리할 수 없는 요청입니다. 주소 또는 접근 권한을 확인해 주세요.'}"></p>
+    <div class="actions"><button type="button" data-back hidden>이전 화면</button><a class="button" th:href="@{/}">첫 화면</a></div>
+</main></body></html>

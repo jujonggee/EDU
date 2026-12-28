@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: shell('콘텐츠 제작','studio',~{::main})}">
+<body><main id="main" class="stack">
+<header class="page-heading"><h1>콘텐츠 제작</h1></header>
+<section class="panel stack">
+    <h2>강의 초안 만들기</h2>
+    <form class="stack" method="post" th:action="@{/studio}">
+        <label>개념<select name="concept"><option th:each="c : ${concepts}" th:value="${c}" th:text="${c.label()}"></option></select></label>
+        <label>제목<input name="title" required maxlength="120"></label>
+        <label>성취기준 및 출처<input name="source" required maxlength="250"></label>
+        <label>직접 작성한 학습 목표<textarea name="objective" rows="3" maxlength="4000" required></textarea></label>
+        <label class="check"><input type="checkbox" name="rights" value="true" required>자료 이용 권한을 확인했습니다.</label>
+        <div class="actions"><button class="primary">판서와 연습문제 만들기</button></div>
+    </form>
+</section>
+<section class="panel stack" id="draft" th:if="${edit != null}">
+    <h2 th:text="${edit.title}"></h2>
+    <th:block th:if="${edit.status == 'DRAFT'}">
+        <form method="post" class="stack" th:action="@{/studio/{id}/edit(id=${edit.id})}">
+            <label>제목<input name="title" required maxlength="120" th:value="${edit.title}"></label>
+            <label>출처<input name="source" required maxlength="250" th:value="${edit.source_reference}"></label>
+            <label>대본<textarea name="body" rows="10" required maxlength="8000" th:text="${edit.body}"></textarea></label>
+            <div class="actions"><button>초안 저장</button></div>
+        </form>
+        <form method="post" class="filter" th:action="@{/studio/{id}/publish(id=${edit.id})}">
+            <label class="check"><input type="checkbox" name="reviewed" value="true" required>저장한 대본의 교육과정, 저작권, 정답을 검수했습니다.</label>
+            <button class="primary">학생에게 공개</button>
+        </form>
+    </th:block>
+    <p class="lesson-text" th:if="${edit.status == 'PUBLISHED'}" th:text="${edit.body}"></p>
+    <form method="post" th:action="@{/studio/{id}/delete(id=${edit.id})}">
+        <button class="danger" th:text="${edit.status == 'DRAFT' ? '초안 삭제' : '공개 종료'}"></button>
+    </form>
+</section>
+<section class="panel stack">
+    <h2>내 강의</h2>
+    <p th:if="${drafts.isEmpty()}">등록한 강의가 없습니다.</p>
+    <ul class="item-list"><li th:each="row : ${drafts}">
+        <a th:href="@{/studio(edit=${row.id})} + '#draft'" th:text="${row.title}"></a>
+        <small th:text="${row.status == 'PUBLISHED' ? '공개' : '검수 대기'}"></small>
+    </li></ul>
+</section>
+</main></body></html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: shell('로그인','login',~{::main})}">
+<body><main id="main" class="auth-card">
+    <h1>로그인</h1>
+    <p th:if="${param.error}" class="flash alert" role="alert">ID 또는 비밀번호를 확인해 주세요. 승인 대기 중이거나 정지된 계정일 수 있습니다.</p>
+    <p th:if="${param.logout}" class="flash" role="status">로그아웃했습니다.</p>
+    <form method="post" th:action="@{/login}" class="stack">
+        <label>로그인 ID<input name="username" required maxlength="80" autocomplete="username" autofocus></label>
+        <label>비밀번호<input type="password" name="password" required maxlength="128" autocomplete="current-password"></label>
+        <label class="check"><input type="checkbox" name="remember-me" value="true"> 로그인 상태 유지 (14일)</label>
+        <button type="submit" class="primary">로그인</button>
+    </form>
+    <div th:if="${passkeysEnabled}" class="stack" data-passkey-panel>
+        <button type="button" hidden data-passkey-action="login" th:data-options="@{/login/passkey/options}"
+                th:data-submit="@{/login/passkey}">지문·패스키 로그인</button>
+        <p class="muted" role="status" data-passkey-status hidden></p>
+    </div>
+    <div class="auth-links">
+        <a th:href="@{/register}">학생 가입</a><a th:if="${recoveryEnabled}" th:href="@{/recover/id}">ID 찾기</a><a th:if="${recoveryEnabled}" th:href="@{/recover/password}">비밀번호 재설정</a>
+    </div>
+    <p class="muted">학생과 학부모는 처음 로그인하기 전에 문자 인증으로 비밀번호를 설정하세요.</p>
+</main></body></html>

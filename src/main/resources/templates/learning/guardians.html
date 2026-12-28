@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: shell('학부모 연결','admin',~{::main})}">
+<body><main id="main" class="stack">
+<header class="page-heading"><h1>학부모 연결</h1></header>
+<section class="panel stack">
+    <h2>계정 연결</h2>
+    <form method="post" class="filter" th:action="@{/admin/guardians}">
+        <label>학부모<select name="guardian" required><option value="">선택</option>
+            <option th:each="g : ${guardians}" th:value="${g.id()}" th:text="|${g.name()} (#${g.id()})|"></option>
+        </select></label>
+        <label>학생<select name="student" required><option value="">선택</option>
+            <option th:each="s : ${children}" th:value="${s.id()}" th:text="|${s.name()} (#${s.id()})|"></option>
+        </select></label>
+        <label class="check"><input type="checkbox" name="verified" value="true" required>보호자 관계 확인</label>
+        <button class="primary">연결</button>
+    </form>
+</section>
+<section class="panel stack">
+    <h2>연결 계정</h2>
+    <ul class="item-list"><li th:each="link : ${links}">
+        <span th:text="|${link.guardian().name()} → ${link.student().name()}|"></span>
+        <form method="post" th:action="@{/admin/guardians/remove}">
+            <input type="hidden" name="guardian" th:value="${link.guardian().id()}">
+            <input type="hidden" name="student" th:value="${link.student().id()}">
+            <button class="danger">연결 해제</button>
+        </form>
+    </li></ul>
+</section>
+</main></body></html>

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: shell('학습 플레이어','learn',~{::main})}">
+<body><main id="main" class="stack">
+<header class="page-heading"><h1>학습 플레이어</h1></header>
+<article class="panel stack">
+    <h2 th:text="${lesson.title()}"></h2>
+    <p class="muted" th:text="|${lesson.concept().label()} · ${lesson.source()}|"></p>
+    <p class="lesson-text" data-learning-text th:text="${lesson.body()}"></p>
+    <div class="actions">
+        <button type="button" data-read-lesson hidden>강의 읽어주기</button>
+        <button type="button" data-stop-reading hidden>읽기 중지</button>
+        <form th:unless="${lesson.completed()}" method="post" th:action="@{/learn/lessons/{id}/complete(id=${lesson.id()})}">
+            <button class="primary">학습 완료</button>
+        </form>
+        <span th:if="${lesson.completed()}">학습 완료</span>
+    </div>
+    <form method="post" th:action="@{/learn/quiz}"><button name="concept" th:value="${lesson.concept()}">관련 문제 풀기</button></form>
+</article>
+</main></body></html>

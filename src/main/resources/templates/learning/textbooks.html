@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: shell('전과목 학습','textbooks',~{::main})}">
+<body><main id="main" class="stack">
+    <a class="study-back" th:href="@{/learn(grade=${grade.number()})}">← 오늘의 학습</a>
+    <header class="study-hero">
+        <div><p class="study-kicker" th:text="|${grade.label()} · ${semester}학기|"></p>
+            <h1>전과목 학습</h1><p>학년과 학기를 고른 뒤 과목과 출판사를 선택하세요.</p></div>
+        <a class="button" th:if="${role == 'ADMIN'}" th:href="@{/admin/curriculum}">판본·AI 생성 관리</a>
+    </header>
+    <section class="panel stack" aria-label="교재 검색">
+        <form class="filter" method="get" th:action="@{/learn/textbooks}">
+            <label>학년<select name="grade">
+                <optgroup th:each="school : ${schools}" th:label="${school.label()}">
+                    <option th:each="option : ${school.grades()}" th:value="${option.number()}"
+                            th:selected="${option.number() == grade.number()}" th:text="${option.label()}"></option>
+                </optgroup>
+            </select></label>
+            <label>학기<select name="semester">
+                <option value="1" th:selected="${semester == 1}">1학기</option>
+                <option value="2" th:selected="${semester == 2}">2학기</option>
+            </select></label>
+            <button type="submit">학년·학기 적용</button>
+        </form>
+        <form class="filter" method="get" th:action="@{/learn/textbooks}">
+            <input type="hidden" name="grade" th:value="${grade.number()}">
+            <input type="hidden" name="semester" th:value="${semester}">
+            <label>과목<select name="course">
+                <option value="">전체 과목</option>
+                <option th:each="course : ${courses}" th:value="${course}" th:text="${course}"
+                        th:selected="${course == selectedCourse}"></option>
+            </select></label>
+            <label>출판사<select name="publisher">
+                <option value="">전체 출판사</option>
+                <option th:each="publisher : ${publishers}" th:value="${publisher}" th:text="${publisher}"
+                        th:selected="${publisher == selectedPublisher}"></option>
+            </select></label>
+            <button class="primary" type="submit">과목·출판사 적용</button>
+        </form>
+    </section>
+    <p class="panel" th:if="${books.isEmpty()}">이 조건에 맞는 교재가 등록되지 않았습니다.</p>
+    <section class="study-grid" aria-label="교재 목록">
+        <article class="study-tile" th:each="book : ${books}" th:with="edition=${book.active()}"
+                 th:attr="data-subject=${edition.subject()}">
+            <div class="study-tile-top"><span class="study-subject" th:text="${edition.course()}"></span>
+                <span class="muted" th:text="${edition.published() ? '학습 가능' : book.starter() != null ? '바로 학습' : '콘텐츠 준비 중'}"></span></div>
+            <h2 th:text="${edition.bookTitle()}"></h2>
+            <p th:text="|${edition.publisher()} · ${edition.editionLabel()}|"></p>
+            <p class="muted" th:if="${book.latest().id() != edition.id()}">새 판본의 콘텐츠를 준비하고 있습니다.</p>
+            <div class="study-tile-bottom">
+                <a class="button primary" th:if="${!edition.published() and book.starter() != null}"
+                   th:href="@{/learn/course/{id}(id=${book.starter()},editionId=${edition.id()})}">바로 학습</a>
+                <a class="button" th:href="@{/learn/textbooks/{id}(id=${edition.id()})}">단원 및 판본 보기</a>
+                <span class="muted" th:text="|${book.versions()}개 판본|"></span>
+            </div>
+        </article>
+    </section>
+</main></body></html>

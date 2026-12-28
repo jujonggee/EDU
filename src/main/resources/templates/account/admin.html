@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: shell('사용자 관리','admin',~{::main})}">
+<body><main id="main" class="stack" data-list-search>
+    <header class="page-heading">
+        <h1>사용자 관리</h1><a th:href="@{/admin/guardians}">학부모 연결</a>
+        <div class="actions">
+            <a class="button" th:href="@{/admin/menus}">메뉴 관리</a>
+            <a class="button" href="#management-groups">사용자 그룹</a>
+            <a class="button primary" th:href="@{/admin/accounts} + '#user-form'">사용자 등록</a>
+        </div>
+    </header>
+    <section class="panel table-wrap">
+        <table data-mobile-records>
+            <thead><tr><th>ID</th><th>이름</th><th>휴대폰</th><th>역할</th><th>그룹</th><th>상태</th><th data-list-ignore>관리</th></tr></thead>
+            <tbody><tr th:each="user : ${rows}">
+                <th scope="row" th:text="${user.login}"></th><td th:text="${user.name}"></td><td th:text="${user.phone}"></td>
+                <td th:text="${user.role.label()}"></td>
+                <td th:text="${user.group?.name ?: '—'}"></td>
+                <td><span class="pill" th:classappend="${user.enabled ? 'green' : 'warning'}" th:text="${user.enabled ? '허용' : '차단'}"></span></td>
+                <td><div class="actions">
+                    <form th:if="${delegatedLogin != true and user.enabled and user.id != actorId}" method="post"
+                          th:action="@{/admin/accounts/{id}/act-as(id=${user.id})}">
+                        <button type="submit" th:aria-label="|${user.name} 계정으로 보기|">이 사용자로 보기</button>
+                    </form>
+                    <a class="button" th:href="@{/admin/accounts(edit=${user.id})} + '#user-form'">수정</a>
+                    <form th:if="${user.id != actorId}" method="post" th:action="@{/admin/accounts/{id}/enabled(id=${user.id})}">
+                        <input type="hidden" name="enabled" th:value="${!user.enabled}">
+                        <button type="submit" th:text="${user.enabled ? '차단' : '허용'}"></button>
+                    </form>
+                    <form th:if="${user.id != actorId}" method="post" th:action="@{/admin/accounts/{id}/delete(id=${user.id})}"
+                          data-confirm="이 사용자 계정을 삭제할까요?">
+                        <button class="danger" type="submit">삭제</button>
+                    </form>
+                </div></td>
+            </tr></tbody>
+        </table>
+    </section>
+    <section class="panel stack" id="management-groups">
+        <div class="section-head">
+            <h2>사용자 그룹</h2>
+            <a th:if="${groupEdit != null}" th:href="@{/admin/accounts} + '#management-groups'">새 그룹</a>
+        </div>
+        <p class="muted">교사와 관리자를 그룹으로 구성할 수 있습니다.</p>
+        <ul class="item-list" th:unless="${#lists.isEmpty(groups)}">
+            <li th:each="group : ${groups}" class="section-head">
+                <strong th:text="${group.name}"></strong>
+                <div class="actions">
+                    <a class="button" th:href="@{/admin/accounts(groupEdit=${group.id})} + '#management-groups'">그룹 수정</a>
+                    <form method="post" th:action="@{/admin/groups/{id}/delete(id=${group.id})}"
+                          data-confirm="그룹을 해제할까요?">
+                        <button type="submit" class="danger">그룹 해제</button>
+                    </form>
+                </div>
+            </li>
+        </ul>
+        <form method="post" th:action="@{/admin/groups}" class="stack">
+            <input th:if="${groupEdit != null}" type="hidden" name="id" th:value="${groupEdit.id}">
+            <label>그룹 이름<input name="name" required maxlength="80" th:value="${groupEdit?.name}"></label>
+            <fieldset>
+                <legend>그룹 사용자</legend>
+                <div class="form-grid">
+                    <label class="check" th:each="user : ${groupCandidates}">
+                        <input type="checkbox" name="members" th:value="${user.id}"
+                               th:checked="${user.group != null and groupEdit != null and user.group.id == groupEdit.id}"
+                               th:disabled="${user.group != null and (groupEdit == null or user.group.id != groupEdit.id)}">
+                        <span th:text="|${user.name} (${user.login})|"></span>
+                    </label>
+                </div>
+            </fieldset>
+            <div><button type="submit" class="primary" th:text="${groupEdit == null ? '그룹 만들기' : '그룹 저장'}"></button></div>
+        </form>
+    </section>
+    <section class="panel stack" id="user-form">
+        <div class="section-head">
+            <h2 th:text="${edit == null ? '사용자 등록' : '사용자 수정'}"></h2>
+            <a th:if="${edit != null}" th:href="@{/admin/accounts}">취소</a>
+        </div>
+        <form method="post" class="stack" autocomplete="off"
+              th:action="${edit == null} ? @{/admin/accounts} : @{/admin/accounts/{id}(id=${edit.id})}">
+            <div class="form-grid">
+                <label>ID<input name="login" required maxlength="40" th:value="${edit?.login}"></label>
+                <label>이름<input name="name" required maxlength="60" th:value="${edit?.name}"></label>
+                <label>휴대폰<input name="phone" type="tel" required maxlength="20" th:value="${edit?.phone}"></label>
+                <label>역할
+                    <select name="role" th:disabled="${edit != null and edit.id == actorId}">
+                        <option th:each="option : ${roles}" th:value="${option.name()}" th:text="${option.label()}"
+                                th:selected="${edit != null and edit.role == option}"></option>
+                    </select>
+                    <input th:if="${edit != null and edit.id == actorId}" type="hidden" name="role" value="ADMIN">
+                </label>
+                <label><span th:text="${edit == null ? '비밀번호' : '새 비밀번호 (선택)'}"></span>
+                    <input type="password" name="password" autocomplete="new-password" minlength="12" maxlength="128"
+                           th:required="${edit == null}">
+                </label>
+            </div>
+            <div><button type="submit" class="primary" th:text="${edit == null ? '등록' : '저장'}"></button></div>
+        </form>
+    </section>
+    <section class="panel stack">
+        <h2>관리자 초대</h2>
+        <p class="muted">발급된 코드는 관리자 가입에 한 번 사용할 수 있습니다.</p>
+        <form method="post" th:action="@{/admin/invitations}" class="filter">
+            <label>현재 관리자 비밀번호<input name="password" type="password" required maxlength="128" autocomplete="current-password"></label>
+            <button type="submit">초대 코드 발급</button>
+        </form>
+    </section>
+</main></body></html>

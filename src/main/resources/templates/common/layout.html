@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:fragment="shell(title, section, content)">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#061536">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta th:if="${_csrf != null}" name="csrf-token" th:content="${_csrf.token}">
+    <title th:text="${title + ' | edu'}">edu</title>
+    <link rel="stylesheet" th:href="@{/assets/edu.css}">
+    <script defer th:src="@{/assets/edu.js}"></script>
+    <script defer th:src="@{/assets/lists.js}"></script>
+    <script th:if="${passkeysEnabled == true}" defer th:src="@{/assets/passkeys.js}"></script>
+    <script defer th:if="${section == 'learn'}" th:src="@{/assets/edu-player.js}"></script>
+</head>
+<body th:classappend="${role == null ? 'public-page' : 'workspace'}">
+    <a class="skip" href="#main">본문으로 이동</a>
+    <aside class="sidebar" th:if="${role != null}">
+        <a class="brand" th:href="@{/}"><span class="brand-mark" aria-hidden="true">배움</span> edu</a>
+        <nav class="sidebar-nav" aria-label="메인 메뉴">
+            <th:block th:replace="~{common/layout :: menuLinks(${section})}"></th:block>
+        </nav>
+        <div class="profile">
+            <div><strong th:text="${displayName}"></strong><small th:text="${role == 'OWNER' ? '교사' : role == 'TENANT' ? '학생' : role == 'VENDOR' ? '학부모' : '관리자'}"></small></div>
+            <form method="post" th:action="@{/logout}"><button type="submit" class="quiet">로그아웃</button></form>
+        </div>
+        <button type="button" class="mobile-back quiet" aria-label="이전 화면" data-back hidden><span aria-hidden="true">←</span></button>
+        <details class="mobile-menu">
+            <summary>전체 메뉴</summary>
+            <div class="mobile-menu-panel">
+                <nav aria-label="전체 메뉴"><th:block th:replace="~{common/layout :: menuLinks(${section})}"></th:block></nav>
+                <div class="mobile-profile">
+                    <strong th:text="${displayName}"></strong>
+                    <form method="post" th:action="@{/logout}"><button type="submit" class="quiet">로그아웃</button></form>
+                </div>
+            </div>
+        </details>
+    </aside>
+    <div class="content">
+        <a class="brand public-brand" th:if="${role == null}" th:href="@{/login}"><span class="brand-mark" aria-hidden="true">배움</span> edu</a>
+        <header class="topbar" th:if="${role != null}">
+            <button type="button" data-back hidden><span aria-hidden="true">←</span> 이전 화면</button>
+            <span class="topbar-title" th:text="${title}">edu</span>
+            <a th:if="${menuAccess['SETTINGS']}" th:href="@{/settings}" aria-label="계정 설정">계정</a>
+        </header>
+        <div class="page">
+            <div th:if="${delegatedLogin == true}" class="delegated-login">
+                <strong th:text="|${displayName} 계정으로 대리 접속 중|">대리 접속 중</strong>
+                <form method="post" th:action="@{/account/delegation/return}"><button type="submit">관리자로 돌아가기</button></form>
+            </div>
+            <p th:if="${feedback}" class="flash" role="status" th:text="${feedback}"></p>
+            <main th:replace="${content}"></main>
+        </div>
+    </div>
+    <div th:remove="all"><th:block th:fragment="menuLinks(current)">
+        <th:block th:each="item : ${navigationMenus}">
+            <a th:href="@{${item.path()}}" th:text="${item.label()}"
+               th:attr="aria-current=${current == item.section() ? 'page' : null}"></a>
+        </th:block>
+    </th:block></div>
+</body>
+</html>

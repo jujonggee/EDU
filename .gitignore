@@ -1,0 +1,10 @@
+.gradle/
+build/
+data/
+.env
+/config/database.properties
+/config/security.properties
+/config/edu-security.properties
+*.log
+.idea/
+*.iml

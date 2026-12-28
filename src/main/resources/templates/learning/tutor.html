@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: shell('학습 코칭','tutor',~{::main})}">
+<body><main id="main" class="stack">
+<header class="page-heading"><h1>학습 코칭</h1></header>
+<section class="panel stack">
+    <h2>단계별 연습</h2>
+    <form class="filter" method="post" th:action="@{/tutor}">
+        <label>연습 방식<select name="mode"><option th:each="m : ${modes}" th:value="${m}" th:text="${m.label()}" th:selected="${m == mode}"></option></select></label>
+        <label>수학 개념<select name="concept"><option th:each="c : ${concepts}" th:value="${c}" th:text="${c.label()}" th:selected="${c == concept}"></option></select></label>
+        <label>단계<select name="stage"><option th:each="i : ${#numbers.sequence(1,3)}" th:value="${i}" th:text="${i}" th:selected="${i == stage}"></option></select></label>
+        <button class="primary">질문 보기</button>
+    </form>
+    <p th:if="${answer}" class="flash" role="status" th:text="${answer}"></p>
+</section>
+</main></body></html>

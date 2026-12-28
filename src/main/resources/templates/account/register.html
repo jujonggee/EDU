@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: shell('회원가입','register',~{::main})}">
+<body><main id="main" class="auth-card">
+    <h1>회원가입</h1>
+    <p class="muted">학생 계정은 관리자 승인 후 로그인할 수 있습니다.</p>
+    <form method="post" th:action="@{/register}" class="stack">
+        <label>로그인 ID<input name="login" required minlength="4" maxlength="40" pattern="[a-zA-Z][a-zA-Z0-9._\-]{3,39}" autocomplete="username"></label>
+        <label>성명<input name="name" required maxlength="60" autocomplete="name"></label>
+        <label>휴대폰 번호<input name="phone" type="tel" required maxlength="16" autocomplete="tel"></label>
+        <label>비밀번호<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"><small>12~128자</small></label>
+        <details><summary>관리자로 가입</summary>
+            <label>관리자 초대 코드<input name="invitation" maxlength="60" autocomplete="off"></label>
+        </details>
+        <button type="submit" class="primary">가입 신청</button>
+    </form>
+    <div class="auth-links"><a th:href="@{/login}">로그인으로 돌아가기</a></div>
+</main></body></html>

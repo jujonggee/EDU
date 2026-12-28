@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{common/layout :: shell(${unit.title()},${readingBook != null ? 'reading' : edition != null ? 'textbooks' : 'learn'},~{::main})}">
+<body><main id="main" class="stack">
+    <a th:if="${edition == null and readingBook == null}" class="study-back" th:href="@{/learn(grade=${grade.number()},subject=${unit.subject().name()})}">← 같은 학년의 단원 보기</a>
+    <a th:if="${readingBook != null}" class="study-back" th:href="@{/learn/reading(grade=${grade.number()})}">← 학년별 필독서</a>
+    <a th:if="${edition != null}" class="study-back" th:href="@{/learn/textbooks/{id}(id=${edition.id()})}">← 교재 단원 목록</a>
+    <header class="study-hero">
+        <div><p class="study-kicker" th:text="|${grade.label()} · ${unit.subject().label()} · ${unit.skill()}|"></p>
+            <h1 th:text="${unit.title()}"></h1><p th:text="${unit.goal()}"></p>
+            <p class="study-kicker" th:if="${edition != null}"
+               th:text="|${edition.semester()}학기 · ${edition.publisher()} · ${edition.bookTitle()} · ${edition.editionLabel()}|"></p>
+            <p class="study-kicker" th:if="${readingBook != null}" th:text="|${readingBook.author()} · AI 읽기 자료|"></p>
+        </div>
+        <a class="button" href="#check">확인 문제로 이동</a>
+    </header>
+    <div class="study-workspace">
+        <section class="panel stack study-text" aria-labelledby="study-text">
+            <div class="section-head">
+                <h2 id="study-text" th:text="${readingBook != null ? '작품 미리 읽기' : unit.subject().name() == 'READING' ? '읽기 자료' : '개념과 예시'}"></h2>
+                <a th:if="${readingBook != null}" th:href="${readingBook.source()}" th:text="${readingBook.sourceLabel()}"></a>
+            </div>
+            <p th:each="paragraph : ${unit.paragraphs()}" th:text="${paragraph}"></p>
+            <details class="study-extension">
+                <summary>한 걸음 더</summary>
+                <p th:text="${unit.extension()}"></p>
+            </details>
+        </section>
+        <section id="check" class="panel stack" aria-labelledby="check-heading">
+            <div class="section-head"><h2 id="check-heading">확인 문제</h2>
+                <span class="muted" th:text="|${unit.questions().size()}문항|"></span></div>
+            <form th:if="${result == null}" class="stack" method="post" th:action="@{/learn/course/{id}(id=${unit.id()})}">
+                <input type="hidden" name="submission" th:value="${submission}">
+                <input th:if="${editionContext != null}" type="hidden" name="editionId" th:value="${editionContext}">
+                <fieldset class="study-question" th:each="question, row : ${unit.questions()}">
+                    <legend th:text="|${row.count}. ${question.prompt()}|"></legend>
+                    <label class="study-choice" th:each="choice, option : ${question.choices()}">
+                        <input type="radio" th:name="|q${row.index}|" th:value="${option.index}" required>
+                        <span th:text="${choice}"></span>
+                    </label>
+                </fieldset>
+                <button class="primary" type="submit">채점하고 해설 보기</button>
+            </form>
+            <th:block th:if="${result != null}">
+                <p class="study-score" role="status"><strong th:text="|${result.correct()} / ${result.total()}문항 정답|"></strong></p>
+                <ol class="study-feedback" th:unless="${result.feedback().isEmpty()}">
+                    <li th:each="question, row : ${unit.questions()}" th:with="feedback=${result.feedback()[row.index]}">
+                        <h3 th:text="${question.prompt()}"></h3>
+                        <p th:text="|내 답 ${question.choices()[feedback.selected()]} · ${feedback.correct() ? '정답' : '오답'}|"></p>
+                        <p th:unless="${feedback.correct()}" th:text="|정답 ${question.choices()[feedback.expected()]}|"></p>
+                        <p class="muted" th:text="${feedback.explanation()}"></p>
+                    </li>
+                </ol>
+                <div class="actions">
+                    <a class="button primary" th:href="@{/learn/course/{id}(id=${unit.id()},editionId=${editionContext})}">다시 풀기</a>
+                    <a class="button" th:if="${edition == null and readingBook == null}" th:href="@{/learn(grade=${grade.number()})}">다른 단원 보기</a>
+                    <a class="button" th:if="${readingBook != null}" th:href="@{/learn/reading(grade=${grade.number()})}">필독서 목록</a>
+                    <a class="button" th:if="${edition != null}" th:href="@{/learn/textbooks/{id}(id=${edition.id()})}">다른 단원 보기</a>
+                </div>
+            </th:block>
+        </section>
+    </div>
+    <section class="panel stack" th:unless="${recentAttempts.isEmpty()}" aria-labelledby="recent-attempts">
+        <h2 id="recent-attempts">최근 풀이 기록</h2>
+        <ul class="item-list">
+            <li th:each="attempt : ${recentAttempts}">
+                <span th:text="|${attempt.date()} · ${attempt.correct()} / ${attempt.total()}문항 정답|"></span>
+                <a th:href="@{/learn/course/{id}(id=${unit.id()},result=${attempt.id()},editionId=${editionContext})} + '#check'">답안과 해설 보기</a>
+            </li>
+        </ul>
+    </section>
+</main></body></html>
