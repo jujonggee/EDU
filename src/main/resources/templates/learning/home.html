@@ -1,9 +1,12 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: shell('오늘의 학습','learn',~{::main})}">
 <body><main id="main" class="stack">
-<header class="study-hero">
+<header class="study-hero learning-welcome">
     <div><p class="study-kicker">초등 1학년부터 고등 3학년까지</p>
-        <h1>오늘의 학습</h1><p>학년을 고르고, 한 단원씩 개념과 독해를 익혀 보세요.</p>
+        <h1>오늘의 학습</h1>
+        <p th:text="${grade.number() <= 6 ? '오늘은 어떤 것을 배워 볼까요? 한 단원씩 시작해요.' : grade.number() <= 9 ? '교과의 핵심 개념을 정리하고, 스스로 설명해 보세요.' : '핵심 개념을 점검하고, 풀이 근거를 설명해 보세요.'}"></p>
+        <a class="ai-label" th:if="${menuAccess['TEXTBOOKS']}"
+           th:href="@{/learn/textbooks(grade=${grade.number()})}">AI 교재 생성 지원 · 전과목 학습 →</a>
     </div>
     <div class="study-progress">
         <span th:text="${grade.label()}"></span>
@@ -15,8 +18,8 @@
     <div class="section-head">
         <h2 id="study-library">학년별 학습</h2>
         <div class="actions">
-            <a class="button primary" th:href="@{/learn/textbooks(grade=${grade.number()})}">전과목 학습</a>
-            <a class="button" th:href="@{/learn/reading(grade=${grade.number()})}">필독서</a>
+            <a class="button primary" th:if="${menuAccess['TEXTBOOKS']}" th:href="@{/learn/textbooks(grade=${grade.number()})}">전과목 학습</a>
+            <a class="button" th:if="${menuAccess['READING']}" th:href="@{/learn/reading(grade=${grade.number()})}">필독서</a>
             <a th:if="${menuAccess['REPORTS']}" th:href="@{/reports}">학습 리포트</a>
         </div>
     </div>

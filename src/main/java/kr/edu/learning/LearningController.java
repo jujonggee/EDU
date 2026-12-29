@@ -4,9 +4,11 @@ import java.security.Principal;
 import jakarta.servlet.http.HttpServletRequest;
 import kr.edu.account.AccountView;
 import kr.edu.account.ActivityTracking;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @Controller
 @RequestMapping("/learn")
@@ -28,7 +30,7 @@ class LearningController {
                 @RequestParam(required = false) StudyCatalog.Subject subject) {
         long id = view.populate(model, principal).id();
         String latest = grade == null ? study.latestUnit(id) : null;
-        int number = grade != null ? grade : latest == null ? 1 : catalog.unit(latest).grade();
+        int number = grade != null ? grade : latestGrade(latest);
         var selected = catalog.grade(number);
         var units = catalog.units(number);
         var unitProgress = study.progress(id);
@@ -48,6 +50,16 @@ class LearningController {
         model.addAttribute("next", learning.next(progress));
         model.addAttribute("concepts", Concept.values());
         return "learning/home";
+    }
+
+    private int latestGrade(String latest) {
+        if (latest == null) return 1;
+        try {
+            return catalog.unit(latest).grade();
+        } catch (ResponseStatusException failure) {
+            if (failure.getStatusCode() != HttpStatus.NOT_FOUND) throw failure;
+            return 1;
+        }
     }
 
     @GetMapping("/lessons/{id}")

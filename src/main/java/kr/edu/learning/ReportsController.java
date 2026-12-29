@@ -34,7 +34,7 @@ class ReportsController {
         Input.require(days == 7 || days == 30, "7일 또는 30일을 선택해 주세요.");
         var account = view.populate(model, principal);
         var students = account.role() == Account.Role.VENDOR ? db.sql("""
-            SELECT s.id,s.name_cipher FROM edu_guardian g JOIN tb_account s ON g.student_id=s.id
+            SELECT s.id,s.name_cipher FROM tb_guardian g JOIN tb_account s ON g.student_id=s.id
             WHERE guardian_id=? AND s.enabled=TRUE AND s.role='TENANT' ORDER BY s.id
             """).param(account.id()).query((rs, n) -> new Student(rs.getLong(1), rs.getString(2))).list() : List.<Student>of();
         var named = students.stream().map(s -> label(s.id(), s.cipher())).toList();
@@ -61,7 +61,7 @@ class ReportsController {
         model.addAttribute("children", options("TENANT"));
         model.addAttribute("links", db.sql("""
             SELECT g.guardian_id,g.student_id,p.name_cipher AS guardian,s.name_cipher AS student
-            FROM edu_guardian g JOIN tb_account p ON p.id=g.guardian_id JOIN tb_account s ON s.id=g.student_id
+            FROM tb_guardian g JOIN tb_account p ON p.id=g.guardian_id JOIN tb_account s ON s.id=g.student_id
             ORDER BY g.guardian_id,g.student_id LIMIT 500
             """).query((rs,n) -> new Link(label(rs.getLong(1),rs.getString(3)),label(rs.getLong(2),rs.getString(4)))).list());
         return "learning/guardians";
@@ -77,14 +77,14 @@ class ReportsController {
         Input.require(roles.stream().anyMatch(r -> Records.number(r,"id") == guardian && "VENDOR".equals(r.get("role")))
             && roles.stream().anyMatch(r -> Records.number(r,"id") == student && "TENANT".equals(r.get("role"))),
             "활성 학부모와 학생 계정을 선택해 주세요.");
-        if (db.sql("SELECT student_id FROM edu_guardian WHERE guardian_id=? AND student_id=?").params(guardian, student)
-                .query(Long.class).optional().isEmpty()) records.write("INSERT INTO edu_guardian VALUES(?,?)", guardian, student);
+        if (db.sql("SELECT student_id FROM tb_guardian WHERE guardian_id=? AND student_id=?").params(guardian, student)
+                .query(Long.class).optional().isEmpty()) records.write("INSERT INTO tb_guardian VALUES(?,?)", guardian, student);
         return "redirect:/admin/guardians";
     }
 
     @PostMapping("/admin/guardians/remove")
     String unlink(@RequestParam long guardian, @RequestParam long student) {
-        Records.requireAffected(records.write("DELETE FROM edu_guardian WHERE guardian_id=? AND student_id=?", guardian, student));
+        Records.requireAffected(records.write("DELETE FROM tb_guardian WHERE guardian_id=? AND student_id=?", guardian, student));
         return "redirect:/admin/guardians";
     }
 

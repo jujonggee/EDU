@@ -83,6 +83,7 @@ class WebSecurity {
             }).logoutSuccessUrl("/login?logout"))
             .headers(headers -> headers.addHeaderWriter((request, response) -> {
                 response.setHeader("Referrer-Policy", ReferrerPolicy.NO_REFERRER.getPolicy());
+                response.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
                 response.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; "
                     + "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
             }));

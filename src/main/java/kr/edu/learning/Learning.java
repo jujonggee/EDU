@@ -26,7 +26,7 @@ class Learning {
     List<Lesson> lessons(long learner) {
         return db.sql("""
             SELECT l.*, CASE WHEN c.learner_id IS NULL THEN FALSE ELSE TRUE END AS completed
-            FROM edu_lesson l LEFT JOIN edu_completion c ON c.lesson_id=l.id AND c.learner_id=?
+            FROM tb_lesson l LEFT JOIN tb_completion c ON c.lesson_id=l.id AND c.learner_id=?
             WHERE l.status='PUBLISHED' ORDER BY l.id DESC LIMIT 100
             """).param(learner).query(this::lessonRow).list();
     }
@@ -34,7 +34,7 @@ class Learning {
     Lesson lesson(long id, long learner) {
         return db.sql("""
             SELECT l.*, CASE WHEN c.learner_id IS NULL THEN FALSE ELSE TRUE END AS completed
-            FROM edu_lesson l LEFT JOIN edu_completion c ON c.lesson_id=l.id AND c.learner_id=?
+            FROM tb_lesson l LEFT JOIN tb_completion c ON c.lesson_id=l.id AND c.learner_id=?
             WHERE l.id=? AND l.status='PUBLISHED'
             """).params(learner, id).query(this::lessonRow).optional().orElseThrow(Input::missing);
     }
@@ -43,9 +43,9 @@ class Learning {
     public void complete(long learner, long id) {
         lockAccount(learner);
         lesson(id, learner);
-        if (db.sql("SELECT lesson_id FROM edu_completion WHERE learner_id=? AND lesson_id=?")
+        if (db.sql("SELECT lesson_id FROM tb_completion WHERE learner_id=? AND lesson_id=?")
                 .params(learner, id).query(Long.class).optional().isEmpty()) {
-            records.write("INSERT INTO edu_completion VALUES(?,?,?)", learner, id, LocalDateTime.now(clock));
+            records.write("INSERT INTO tb_completion VALUES(?,?,?)", learner, id, LocalDateTime.now(clock));
         }
     }
 
@@ -53,22 +53,22 @@ class Learning {
     public long start(long learner, Concept concept) {
         lockAccount(learner);
         var now = LocalDateTime.now(clock);
-        db.sql("DELETE FROM edu_attempt WHERE learner_id=? AND submitted_at IS NULL AND issued_at<?")
+        db.sql("DELETE FROM tb_attempt WHERE learner_id=? AND submitted_at IS NULL AND issued_at<?")
             .params(learner, now.minusMinutes(30)).update();
         var latest = db.sql("""
-            SELECT id FROM edu_attempt WHERE learner_id=? AND concept=? AND submitted_at IS NULL
+            SELECT id FROM tb_attempt WHERE learner_id=? AND concept=? AND submitted_at IS NULL
             ORDER BY id DESC LIMIT 1
             """).params(learner, concept.name()).query(Long.class).optional();
         if (latest.isPresent()) return latest.get();
         var exercise = concept.generate();
         return records.insert("""
-            INSERT INTO edu_attempt(learner_id,concept,left_value,right_value,issued_at) VALUES(?,?,?,?,?)
+            INSERT INTO tb_attempt(learner_id,concept,left_value,right_value,issued_at) VALUES(?,?,?,?,?)
             """, learner, concept.name(), exercise.left(), exercise.right(), now);
     }
 
     Quiz quiz(long learner, long id) {
         var row = records.one("""
-            SELECT * FROM edu_attempt WHERE learner_id=? AND id=?
+            SELECT * FROM tb_attempt WHERE learner_id=? AND id=?
             AND (submitted_at IS NOT NULL OR issued_at>=?)
             """, learner, id, LocalDateTime.now(clock).minusMinutes(30));
         var concept = Concept.valueOf(row.get("concept").toString());
@@ -80,7 +80,7 @@ class Learning {
 
     @Transactional
     public boolean submit(long learner, long id, int answer) {
-        var row = records.one("SELECT * FROM edu_attempt WHERE learner_id=? AND id=? FOR UPDATE", learner, id);
+        var row = records.one("SELECT * FROM tb_attempt WHERE learner_id=? AND id=? FOR UPDATE", learner, id);
         if (row.get("submitted_at") != null) return false;
         var now = LocalDateTime.now(clock);
         var issued = Records.dateTime(row, "issued_at");
@@ -88,7 +88,7 @@ class Learning {
         var exercise = Concept.valueOf(row.get("concept").toString())
             .exercise((int) Records.number(row, "left_value"), (int) Records.number(row, "right_value"));
         long seconds = Math.max(0, java.time.Duration.between(issued, now).toSeconds());
-        records.write("UPDATE edu_attempt SET submitted_at=?,correct=?,elapsed_seconds=? WHERE learner_id=? AND id=?",
+        records.write("UPDATE tb_attempt SET submitted_at=?,correct=?,elapsed_seconds=? WHERE learner_id=? AND id=?",
             now, answer == exercise.answer(), seconds, learner, id);
         return true;
     }
@@ -97,7 +97,7 @@ class Learning {
         var stats = db.sql("""
             SELECT concept,COUNT(*) AS attempts,SUM(CASE WHEN correct THEN 1 ELSE 0 END) AS solved,
                 AVG(elapsed_seconds) AS seconds
-            FROM edu_attempt WHERE learner_id=? AND submitted_at>=? GROUP BY concept
+            FROM tb_attempt WHERE learner_id=? AND submitted_at>=? GROUP BY concept
             """).params(learner, LocalDateTime.now(clock).minusDays(days))
             .query((rs,n) -> new Progress(Concept.valueOf(rs.getString("concept")), rs.getLong("attempts"),
                 rs.getLong("solved"), Math.round(rs.getDouble("seconds")))).list();

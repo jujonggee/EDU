@@ -6,6 +6,9 @@ import java.util.Map;
 import java.util.UUID;
 import kr.edu.account.AccountView;
 import kr.edu.account.ActivityTracking;
+import kr.edu.account.MenuAccess;
+import kr.edu.account.MenuAccess.Menu;
+import kr.edu.common.Input;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -19,21 +22,24 @@ class StudyController {
     private final TextbookLibrary textbooks;
     private final StarterLessons starters;
     private final ReadingShelf shelf;
+    private final MenuAccess menus;
 
     StudyController(AccountView view, StudyCatalog catalog, GuidedStudy study, TextbookLibrary textbooks,
-                    StarterLessons starters, ReadingShelf shelf) {
+                    StarterLessons starters, ReadingShelf shelf, MenuAccess menus) {
         this.view = view;
         this.catalog = catalog;
         this.study = study;
         this.textbooks = textbooks;
         this.starters = starters;
         this.shelf = shelf;
+        this.menus = menus;
     }
 
     @GetMapping("/{id}")
     String unit(@PathVariable String id, @RequestParam(required = false) UUID result,
                 @RequestParam(required = false) Long editionId,
                 Principal principal, Model model) {
+        menus.require(principal, unitMenu(id, editionId));
         long learner = view.populate(model, principal).id();
         var unit = catalog.unit(id);
         model.addAttribute("unit", unit);
@@ -52,6 +58,7 @@ class StudyController {
     String submit(@PathVariable String id, @RequestParam UUID submission,
                   @RequestParam(required = false) Long editionId,
                   @RequestParam Map<String, String> fields, Principal principal, HttpServletRequest request) {
+        menus.require(principal, unitMenu(id, editionId));
         var unit = catalog.unit(id);
         var edition = attachedEdition(id, editionId);
         if (!study.submit(AccountView.id(principal), unit, submission, fields)) ActivityTracking.noChange(request);
@@ -61,8 +68,19 @@ class StudyController {
 
     private TextbookLibrary.Edition attachedEdition(String id, Long editionId) {
         var edition = textbooks.editionFor(id);
-        if (edition != null || editionId == null) return edition;
+        if (editionId == null) return edition;
+        if (edition != null) {
+            if (edition.id() != editionId) throw Input.missing();
+            return edition;
+        }
         var requested = textbooks.edition(editionId);
-        return id.equals(starters.forEdition(requested)) ? requested : null;
+        if (!id.equals(starters.forEdition(requested))) throw Input.missing();
+        return requested;
+    }
+
+    private Menu unitMenu(String id, Long editionId) {
+        if (shelf.byUnit(id) != null) return Menu.READING;
+        if (editionId != null || id.startsWith("book-") || starters.unit(id) != null) return Menu.TEXTBOOKS;
+        return Menu.LEARN;
     }
 }

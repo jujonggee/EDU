@@ -27,10 +27,14 @@ public class MenuAccess {
     }
 
     public enum Menu {
-        LEARN("오늘의 학습", "/learn"), TUTOR("학습 코칭", "/tutor"),
+        LEARN("오늘의 학습", "/learn", "/learn/lessons", "/learn/quiz"),
+        TEXTBOOKS("전과목 학습", "/learn/textbooks"),
+        READING("필독서", "/learn/reading"), TUTOR("학습 코칭", "/tutor"),
         REPORTS("학습 리포트", "/reports"), STUDIO("콘텐츠 제작", "/studio"),
-        ACCOUNTS("사용자 관리", "/admin/accounts", "/admin/groups", "/admin/invitations", "/admin/guardians"),
-        SETTINGS("계정 설정", "/settings");
+        ACCOUNTS("사용자 관리", "/admin/accounts", "/admin/groups", "/admin/invitations"),
+        GUARDIANS("학부모 연결", "/admin/guardians"), CURRICULUM("판본·AI 생성 관리", "/admin/curriculum"),
+        MENUS("메뉴 관리", "/admin/menus"), HISTORY("수정 이력 관리", "/admin/history"),
+        USAGE("기능 이용 현황", "/admin/usage"), SETTINGS("계정 설정", "/settings");
 
         private final String label;
         private final String path;
@@ -46,28 +50,28 @@ public class MenuAccess {
 
         boolean eligible(Account.Role role) {
             return switch (this) {
-                case LEARN, TUTOR -> role != Account.Role.VENDOR;
+                case LEARN, TEXTBOOKS, READING, TUTOR -> role != Account.Role.VENDOR;
                 case STUDIO -> role.managesGroups();
-                case ACCOUNTS -> role == Account.Role.ADMIN;
+                case ACCOUNTS, GUARDIANS, CURRICULUM, MENUS, HISTORY, USAGE -> role == Account.Role.ADMIN;
                 case REPORTS, SETTINGS -> true;
             };
         }
 
         String[] patterns() {
-            return Stream.concat(Stream.of(path), Arrays.stream(relatedPaths))
-                .flatMap(root -> Stream.of(root, root + "/**")).toArray(String[]::new);
+            var paths = Arrays.stream(relatedPaths).flatMap(root -> Stream.of(root, root + "/**"));
+            return Stream.concat(this == LEARN ? Stream.of(path, path + "/") : Stream.of(path, path + "/**"), paths)
+                .toArray(String[]::new);
         }
+
+        public boolean canDisableGlobally() { return this != MENUS; }
     }
 
     public enum Navigation {
-        LEARN(Menu.LEARN, "learn"), TEXTBOOKS(Menu.LEARN, "전과목 학습", "/learn/textbooks", "textbooks"),
-        READING(Menu.LEARN, "필독서", "/learn/reading", "reading"), TUTOR(Menu.TUTOR, "tutor"),
-        REPORTS(Menu.REPORTS, "reports"), STUDIO(Menu.STUDIO, "studio"),
-        ACCOUNTS(Menu.ACCOUNTS, "admin"),
-        MENUS("메뉴 관리", "/admin/menus", "menus"),
-        HISTORY("수정 이력 관리", "/admin/history", "activity-history"),
-        USAGE("기능 이용 현황", "/admin/usage", "activity-usage"),
-        SETTINGS(Menu.SETTINGS, "settings");
+        LEARN(Menu.LEARN, "learn"), TEXTBOOKS(Menu.TEXTBOOKS, "textbooks"), READING(Menu.READING, "reading"),
+        TUTOR(Menu.TUTOR, "tutor"), REPORTS(Menu.REPORTS, "reports"), STUDIO(Menu.STUDIO, "studio"),
+        ACCOUNTS(Menu.ACCOUNTS, "admin"), GUARDIANS(Menu.GUARDIANS, "guardians"),
+        CURRICULUM(Menu.CURRICULUM, "curriculum"), MENUS(Menu.MENUS, "menus"),
+        HISTORY(Menu.HISTORY, "activity-history"), USAGE(Menu.USAGE, "activity-usage"), SETTINGS(Menu.SETTINGS, "settings");
 
         private final Menu menu;
         private final String label;
@@ -75,20 +79,9 @@ public class MenuAccess {
         private final String section;
 
         Navigation(Menu menu, String section) {
-            this(menu, menu.label, menu.path, section);
-        }
-
-        Navigation(Menu menu, String label, String path, String section) {
             this.menu = menu;
-            this.label = label;
-            this.path = path;
-            this.section = section;
-        }
-
-        Navigation(String label, String path, String section) {
-            this.menu = null;
-            this.label = label;
-            this.path = path;
+            this.label = menu.label;
+            this.path = menu.path;
             this.section = section;
         }
 
@@ -120,9 +113,8 @@ public class MenuAccess {
         return List.copyOf(order);
     }
 
-    List<Navigation> navigation(Account account, Map<String, Boolean> access) {
-        return navigation().stream().filter(item -> item.menu == null ? account.role() == Account.Role.ADMIN
-            : Boolean.TRUE.equals(access.get(item.menu.name()))).toList();
+    List<Navigation> navigation(Map<String, Boolean> access) {
+        return navigation().stream().filter(item -> Boolean.TRUE.equals(access.get(item.menu.name()))).toList();
     }
 
     @Transactional
@@ -185,7 +177,7 @@ public class MenuAccess {
         return Arrays.stream(Menu.values()).filter(menu -> menu.path.equals(preferred) && visible.get(menu.name()))
             .findFirst().or(() -> Arrays.stream(Menu.values())
                 .filter(menu -> visible.get(menu.name())).findFirst())
-            .map(menu -> menu.path).orElse(account.role() == Account.Role.ADMIN ? "/admin/menus" : "/");
+            .map(menu -> menu.path).orElse("/");
     }
 
     Map<Menu, Boolean> globalSettings() {

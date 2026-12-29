@@ -19,17 +19,17 @@
     </section>
     <section class="panel stack">
         <h2>전체 메뉴 사용 설정</h2>
-        <p class="muted">사용 중지한 메뉴는 권한을 받은 사용자도 접근할 수 없습니다. 이 메뉴 관리 화면은 관리자가 계속 사용할 수 있습니다.</p>
+        <p class="muted">전체 사용 중지는 사용자별 권한보다 우선합니다. 메뉴 관리는 잠금 방지를 위해 사용자별로만 제한할 수 있습니다.</p>
         <div class="table-wrap"><table>
             <thead><tr><th scope="col">메뉴</th><th scope="col">상태</th><th scope="col">변경</th></tr></thead>
             <tbody><tr th:each="row : ${menuRows}">
                 <th scope="row" th:text="${row.menu.label()}"></th>
                 <td th:text="${row.enabled ? '사용 중' : '사용 중지'}"></td>
-                <td><form method="post" th:action="@{/admin/menus/{menu}(menu=${row.menu.name()})}">
+                <td><form th:if="${row.menu.canDisableGlobally()}" method="post" th:action="@{/admin/menus/{menu}(menu=${row.menu.name()})}">
                     <input type="hidden" name="enabled" th:value="${!row.enabled}">
                     <button type="submit" th:text="${row.enabled ? '사용 중지' : '사용 시작'}"
                             th:attr="aria-label=|${row.menu.label()} ${row.enabled ? '사용 중지' : '사용 시작'}|"></button>
-                </form></td>
+                </form><span th:unless="${row.menu.canDisableGlobally()}" class="muted">사용자별 설정</span></td>
             </tr></tbody>
         </table></div>
     </section>
@@ -93,9 +93,9 @@
                     <span th:text="${row.allowed ? '허용' : '차단'}"></span>
                     <small th:unless="${row.enabled}" class="muted">(전체 사용 중지)</small>
                 </td>
-                <td><span th:if="${row.shared}" class="muted">그룹 공통</span>
-                <span th:if="${row.bundleGranted and !row.shared}" class="muted">권한 묶음으로 허용</span>
-                <form th:unless="${row.shared or row.bundleGranted}" method="post" th:action="@{/admin/menus/users/{user}/{menu}(user=${selectedUser},menu=${row.menu.name()})}">
+                <td><span th:if="${row.locked}" class="muted">현재 관리자 권한 보호</span>
+                <span th:if="${row.bundleGranted}" class="muted">권한 묶음으로 허용</span>
+                <form th:unless="${row.locked or row.bundleGranted}" method="post" th:action="@{/admin/menus/users/{user}/{menu}(user=${selectedUser},menu=${row.menu.name()})}">
                     <input type="hidden" name="allowed" th:value="${!row.allowed}">
                     <button type="submit" th:text="${row.allowed ? '권한 회수' : '권한 부여'}"
                             th:attr="aria-label=|${row.menu.label()} ${row.allowed ? '권한 회수' : '권한 부여'}|"></button>

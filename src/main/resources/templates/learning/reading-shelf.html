@@ -5,7 +5,7 @@
         <div>
             <p class="study-kicker" th:text="${grade.label()}"></p>
             <h1>학년별 필독서</h1>
-            <p>추천 작품을 읽고 독후 질문에 답해 보세요.</p>
+            <p>책을 골라 첫 쪽부터 끝까지 읽어 보세요.</p>
         </div>
     </header>
     <section class="panel stack" aria-label="필독서 학년 선택">
@@ -19,8 +19,25 @@
             <button class="primary" type="submit">필독서 보기</button>
         </form>
     </section>
+    <section class="panel stack" aria-labelledby="full-editions">
+        <h2 id="full-editions">사이트에서 읽기</h2>
+        <div class="study-grid">
+            <article class="study-tile" data-subject="READING" th:each="edition : ${editions}">
+                <div class="study-tile-top">
+                    <span class="study-subject" th:text="${edition.genre()}"></span>
+                    <span class="muted" th:text="|${edition.pages().size()}쪽|"></span>
+                </div>
+                <h3 th:text="${edition.title()}"></h3>
+                <p th:text="${edition.description()}"></p>
+                <div class="study-tile-bottom">
+                    <a class="button primary" th:href="@{/learn/reading/books/{id}(id=${edition.id()})}"
+                       th:attr="aria-label=|${edition.title()} 첫 쪽 읽기|">첫 쪽 읽기</a>
+                </div>
+            </article>
+        </div>
+    </section>
     <section class="panel stack" th:with="stats=${readingProgress[book.unitId()]}">
-        <div class="section-head"><h2>추천 작품</h2>
+        <div class="section-head"><h2>작품 미리 읽기와 독후 활동</h2>
             <span class="muted" th:text="${stats == null ? '독후 활동 미제출' : '최고 ' + stats.bestPercent() + '%'}"></span>
         </div>
         <article class="study-tile" data-subject="READING">
@@ -32,11 +49,10 @@
             <p th:text="${book.focus()}"></p>
             <div class="actions">
                 <a class="button primary" th:href="@{/learn/course/{id}(id=${book.unitId()})}">미리 읽기·독후 활동</a>
-                <a class="button" th:href="${book.source()}" th:text="${book.sourceLabel()}"></a>
             </div>
         </article>
     </section>
-    <section class="panel stack">
+    <section class="panel stack" th:if="${menuAccess['LEARN'] and !originals.isEmpty()}">
         <h2>함께 읽을 글</h2>
         <ul class="item-list">
             <li th:each="unit : ${originals}">
@@ -47,10 +63,10 @@
     </section>
     <section class="panel stack" aria-labelledby="reading-pool">
         <div class="section-head">
-            <h2 id="reading-pool">추천 읽기 목록</h2>
+            <h2 id="reading-pool">추천 도서 정보</h2>
             <span class="muted" th:text="|${recommendations.size()} / ${poolSize}편|"></span>
         </div>
-        <p class="muted">작품 제목을 선택하면 원문 또는 도서관 소장 정보를 볼 수 있습니다.</p>
+        <p class="muted">추천 목록의 제목과 저자를 검색할 수 있습니다. 전체 본문은 위의 ‘사이트에서 읽기’에서 제공됩니다.</p>
         <form class="filter" method="get" th:action="@{/learn/reading} + '#reading-pool'">
             <input type="hidden" name="grade" th:value="${grade.number()}">
             <label>제목·저자·장르<input type="search" name="q" maxlength="100" th:value="${search}"></label>
@@ -70,8 +86,7 @@
                 <tbody>
                     <tr th:each="item : ${recommendations}">
                         <th scope="row">
-                            <a th:href="${item.source()}" th:text="${item.title()}"></a>
-                            <small class="muted" th:if="${item.libraryListing()}">· 도서관 소장 정보</small>
+                            <span th:text="${item.title()}"></span>
                         </th>
                         <td th:text="${item.author()}"></td>
                         <td th:text="${item.genre()}"></td>

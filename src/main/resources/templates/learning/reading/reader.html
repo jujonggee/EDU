@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{common/layout :: shell(${edition.title()},'reading',~{::main})}">
+<body><main id="main" class="stack reader">
+    <a class="study-back" th:href="@{/learn/reading(grade=${grade.number()})}">← 학년별 필독서</a>
+    <header class="study-hero">
+        <div>
+            <p class="study-kicker" th:text="|${grade.label()} · ${edition.genre()}|"></p>
+            <h1 th:text="${edition.title()}"></h1>
+            <p th:text="${edition.rights()}"></p>
+        </div>
+        <div class="study-progress">
+            <strong th:text="|${pageNumber} / ${edition.pages().size()}쪽|"></strong>
+            <progress th:value="${pageNumber}" th:max="${edition.pages().size()}" aria-label="현재 읽는 페이지"></progress>
+        </div>
+    </header>
+    <article class="panel reader-paper" aria-labelledby="chapter">
+        <h2 id="chapter" th:text="${readingPage.heading()}"></h2>
+        <p th:each="paragraph : ${readingPage.paragraphs()}" th:text="${paragraph}"></p>
+    </article>
+    <nav class="reader-pagination" aria-label="책 페이지">
+        <a class="button" th:if="${pageNumber > 1}" rel="prev"
+           th:href="@{/learn/reading/books/{id}(id=${edition.id()},page=${pageNumber - 1})}">← 이전 쪽</a>
+        <details>
+            <summary>목차</summary>
+            <ol>
+                <li th:each="chapter, row : ${edition.pages()}">
+                    <a th:href="@{/learn/reading/books/{id}(id=${edition.id()},page=${row.count})}"
+                       th:attr="aria-current=${row.count == pageNumber ? 'page' : null}"
+                       th:text="${chapter.heading()}"></a>
+                </li>
+            </ol>
+        </details>
+        <a class="button primary" th:if="${pageNumber < edition.pages().size()}" rel="next"
+           th:href="@{/learn/reading/books/{id}(id=${edition.id()},page=${pageNumber + 1})}">다음 쪽 →</a>
+        <a class="button primary" th:if="${pageNumber == edition.pages().size()}"
+           th:href="@{/learn/reading(grade=${grade.number()})}">끝 · 책장으로</a>
+    </nav>
+</main></body>
+</html>

@@ -1,7 +1,18 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: shell('로그인','login',~{::main})}">
-<body><main id="main" class="auth-card">
-    <h1>로그인</h1>
+<body><main id="main" class="entry-layout">
+    <section class="entry-intro" aria-labelledby="entry-heading">
+        <span class="ai-label">AI 교재 생성 지원</span>
+        <h1 id="entry-heading">배우는 힘을 <span>키우는 교실</span></h1>
+        <p>초등 1학년부터 고등 3학년까지. 교과를 공부하고, 필독서를 읽고, 질문을 이어 가세요.</p>
+        <ul class="entry-topics" aria-label="학습 기능">
+            <li><span></span> 교과 학습</li>
+            <li><span></span> 학년별 독서</li>
+            <li><span></span> 단계별 학습 코칭</li>
+        </ul>
+    </section>
+    <section class="auth-card entry-form" aria-labelledby="sign-in">
+    <h2 id="sign-in">로그인</h2>
     <p th:if="${param.error}" class="flash alert" role="alert">ID 또는 비밀번호를 확인해 주세요. 승인 대기 중이거나 정지된 계정일 수 있습니다.</p>
     <p th:if="${param.logout}" class="flash" role="status">로그아웃했습니다.</p>
     <form method="post" th:action="@{/login}" class="stack">
@@ -19,4 +30,5 @@
         <a th:href="@{/register}">학생 가입</a><a th:if="${recoveryEnabled}" th:href="@{/recover/id}">ID 찾기</a><a th:if="${recoveryEnabled}" th:href="@{/recover/password}">비밀번호 재설정</a>
     </div>
     <p class="muted">학생과 학부모는 처음 로그인하기 전에 문자 인증으로 비밀번호를 설정하세요.</p>
+    </section>
 </main></body></html>

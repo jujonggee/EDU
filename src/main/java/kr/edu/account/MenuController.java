@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.Objects;
 import java.util.Set;
 import kr.edu.account.MenuAccess.Menu;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.server.ResponseStatusException;
 
 @Controller
 class MenuController {
@@ -31,7 +33,7 @@ class MenuController {
     @GetMapping("/admin/menus")
     String manage(Principal principal, @RequestParam(required = false) Long user,
                   @RequestParam(required = false) Long bundle, Model model) {
-        ui.populate(model, principal);
+        long actorId = ui.populate(model, principal).id();
         var global = menus.globalSettings();
         model.addAttribute("navigationOrder", menus.navigation());
         model.addAttribute("menuRows", Arrays.stream(Menu.values())
@@ -55,7 +57,7 @@ class MenuController {
                 .map(menu -> {
                     boolean granted = bundleGrants.contains(menu);
                     return new MenuRow(menu, global.getOrDefault(menu, true),
-                        granted || permissions.getOrDefault(menu, true), false, granted);
+                        granted || permissions.getOrDefault(menu, true), menu == Menu.MENUS && user == actorId, granted);
                 }).toList());
         }
         return "account/menus";
@@ -89,20 +91,26 @@ class MenuController {
 
     @PostMapping("/admin/menus/{menu}")
     String enabled(@PathVariable Menu menu, @RequestParam boolean enabled, RedirectAttributes redirect) {
+        if (!enabled && !menu.canDisableGlobally()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "메뉴 관리는 사용자별로 설정해 주세요.");
+        }
         menus.setEnabled(menu, enabled);
         redirect.addFlashAttribute("feedback", "메뉴 사용 설정을 저장했습니다.");
         return "redirect:/admin/menus";
     }
 
     @PostMapping("/admin/menus/users/{user}/{menu}")
-    String permission(@PathVariable long user, @PathVariable Menu menu, @RequestParam boolean allowed,
+    String permission(@PathVariable long user, @PathVariable Menu menu, @RequestParam boolean allowed, Principal principal,
                       RedirectAttributes redirect) {
+        if (!allowed && menu == Menu.MENUS && user == AccountView.id(principal)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "자신의 메뉴 관리 권한은 해제할 수 없습니다.");
+        }
         menus.setAllowed(accounts.get(user), menu, allowed);
         redirect.addFlashAttribute("feedback", "사용자 메뉴 권한을 저장했습니다.");
         redirect.addAttribute("user", user);
         return "redirect:/admin/menus#user-menus";
     }
 
-    record MenuRow(Menu menu, boolean enabled, boolean allowed, boolean shared, boolean bundleGranted) { }
+    record MenuRow(Menu menu, boolean enabled, boolean allowed, boolean locked, boolean bundleGranted) { }
     record UserOption(long id, String name, String login, Account.Role role) { }
 }

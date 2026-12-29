@@ -50,22 +50,22 @@ class TextbookLibrary {
     @Transactional
     public int register(List<EditionInput> entries, boolean common) {
         Input.require(entries != null && !entries.isEmpty() && entries.size() <= 1000, "교재 목록은 1~1,000개까지 등록할 수 있습니다.");
-        records.one("SELECT id FROM edu_textbook_import_lock WHERE id=1 FOR UPDATE");
+        records.one("SELECT id FROM tb_textbook_import_lock WHERE id=1 FOR UPDATE");
         int inserted = 0;
         for (var entry : entries) {
             validate(entry, common);
-            var existing = db.sql("SELECT id FROM edu_textbook_edition WHERE series_key=? AND revision=?")
+            var existing = db.sql("SELECT id FROM tb_textbook_edition WHERE series_key=? AND revision=?")
                 .params(entry.seriesKey(), entry.revision()).query(Long.class).optional();
             if (existing.isPresent()) continue;
             var series = db.sql("""
-                SELECT grade, semester, subject, publisher, course FROM edu_textbook_edition
+                SELECT grade, semester, subject, publisher, course FROM tb_textbook_edition
                 WHERE series_key=? ORDER BY revision DESC LIMIT 1
                 """).param(entry.seriesKey()).query((rs, n) -> rs.getInt(1) == entry.grade()
                     && rs.getInt(2) == entry.semester() && rs.getString(3).equals(entry.subject().name())
                     && rs.getString(4).equals(entry.publisher()) && rs.getString(5).equals(entry.course())).optional();
             Input.require(series.orElse(true), "같은 교재 계열에서는 학년·학기·교과·출판사를 변경할 수 없습니다.");
             long edition = records.insert("""
-                INSERT INTO edu_textbook_edition(series_key,revision,grade,semester,subject,course,publisher,
+                INSERT INTO tb_textbook_edition(series_key,revision,grade,semester,subject,course,publisher,
                   book_title,edition_label,source_url,released_on) VALUES(?,?,?,?,?,?,?,?,?,?,?)
                 """, entry.seriesKey(), entry.revision(), entry.grade(), entry.semester(), entry.subject().name(),
                 entry.course(), entry.publisher(), entry.bookTitle(), entry.editionLabel(), entry.sourceUrl(), entry.releasedOn());
@@ -73,7 +73,7 @@ class TextbookLibrary {
             int position = 0;
             for (var topic : entry.topics()) {
                 records.write("""
-                    INSERT INTO edu_textbook_unit(edition_id,position_no,topic,scope_text,next_attempt) VALUES(?,?,?,?,?)
+                    INSERT INTO tb_textbook_unit(edition_id,position_no,topic,scope_text,next_attempt) VALUES(?,?,?,?,?)
                     """, edition, ++position, topic.topic(), topic.scope(), now);
             }
             inserted++;
@@ -83,26 +83,26 @@ class TextbookLibrary {
 
     List<Edition> editions(int grade, int semester) {
         return db.sql("""
-            SELECT * FROM edu_textbook_edition WHERE grade=? AND semester=?
+            SELECT * FROM tb_textbook_edition WHERE grade=? AND semester=?
             ORDER BY course,publisher,series_key,revision DESC
             """).params(grade, semester).query(Edition.class).list();
     }
 
     Course course(Edition edition) {
         return new Course(edition, db.sql("""
-            SELECT id,topic,state FROM edu_textbook_unit WHERE edition_id=? ORDER BY position_no
+            SELECT id,topic,state FROM tb_textbook_unit WHERE edition_id=? ORDER BY position_no
             """).param(edition.id()).query(UnitEntry.class).list());
     }
 
     Edition edition(long id) {
-        return db.sql("SELECT * FROM edu_textbook_edition WHERE id=?").param(id)
+        return db.sql("SELECT * FROM tb_textbook_edition WHERE id=?").param(id)
             .query(Edition.class).optional().orElseThrow(Input::missing);
     }
 
     Edition editionFor(String unitId) {
         if (!unitId.matches("book-[1-9][0-9]{0,17}")) return null;
         return db.sql("""
-            SELECT e.* FROM edu_textbook_edition e JOIN edu_textbook_unit u ON e.id=u.edition_id
+            SELECT e.* FROM tb_textbook_edition e JOIN tb_textbook_unit u ON e.id=u.edition_id
             WHERE u.id=? AND u.state='READY' AND (e.published_at IS NOT NULL OR e.revision=1)
             """).param(Long.parseLong(unitId.substring(5))).query(Edition.class).optional().orElseThrow(Input::missing);
     }
@@ -110,7 +110,7 @@ class TextbookLibrary {
     StudyCatalog.Unit generatedUnit(String id) {
         var edition = editionFor(id);
         if (edition == null) throw Input.missing();
-        var raw = db.sql("SELECT content_json FROM edu_textbook_unit WHERE id=? AND state='READY'")
+        var raw = db.sql("SELECT content_json FROM tb_textbook_unit WHERE id=? AND state='READY'")
             .param(Long.parseLong(id.substring(5))).query(String.class).optional().orElseThrow(Input::missing);
         try {
             var lesson = json.readValue(raw, LessonContent.class);
@@ -124,11 +124,11 @@ class TextbookLibrary {
     Job claim() {
         var now = LocalDateTime.now(clock);
         db.sql("""
-            UPDATE edu_textbook_unit SET state='FAILED',claim_token=NULL,lease_until=NULL
+            UPDATE tb_textbook_unit SET state='FAILED',claim_token=NULL,lease_until=NULL
             WHERE state='RUNNING' AND lease_until<=? AND attempts>=?
             """).params(now, MAX_ATTEMPTS).update();
         var ids = db.sql("""
-            SELECT u.id FROM edu_textbook_unit u JOIN edu_textbook_edition e ON e.id=u.edition_id
+            SELECT u.id FROM tb_textbook_unit u JOIN tb_textbook_edition e ON e.id=u.edition_id
             WHERE e.released_on<=? AND u.attempts<?
                 AND ((u.state='QUEUED' AND u.next_attempt<=?) OR (u.state='RUNNING' AND u.lease_until<=?))
             ORDER BY CASE WHEN e.series_key LIKE 'common-%' THEN 1 ELSE 0 END,
@@ -137,11 +137,11 @@ class TextbookLibrary {
         for (long id : ids) {
             String token = UUID.randomUUID().toString();
             int changed = db.sql("""
-                UPDATE edu_textbook_unit SET state='RUNNING',attempts=attempts+1,claim_token=?,lease_until=?
+                UPDATE tb_textbook_unit SET state='RUNNING',attempts=attempts+1,claim_token=?,lease_until=?
                 WHERE id=? AND attempts<? AND ((state='QUEUED' AND next_attempt<=?) OR (state='RUNNING' AND lease_until<=?))
                 """).params(token, now.plusMinutes(5), id, MAX_ATTEMPTS, now, now).update();
             if (changed == 0) continue;
-            return db.sql("SELECT edition_id,attempts,topic,scope_text FROM edu_textbook_unit WHERE id=? AND claim_token=?")
+            return db.sql("SELECT edition_id,attempts,topic,scope_text FROM tb_textbook_unit WHERE id=? AND claim_token=?")
                 .params(id, token).query((rs, n) -> new Job(id, rs.getLong(1), token, rs.getInt(2),
                     rs.getString(3), rs.getString(4), null)).optional()
                 .map(job -> new Job(job.id(), job.editionId(), job.token(), job.attempts(), job.topic(), job.scope(),
@@ -154,33 +154,33 @@ class TextbookLibrary {
     public void complete(Job job, LessonContent lesson) throws JsonProcessingException {
         validateContent(lesson, job.edition().category());
         String payload = json.writeValueAsString(lesson);
-        records.one("SELECT id FROM edu_textbook_edition WHERE id=? FOR UPDATE", job.editionId());
+        records.one("SELECT id FROM tb_textbook_edition WHERE id=? FOR UPDATE", job.editionId());
         int changed = db.sql("""
-            UPDATE edu_textbook_unit SET state='READY',content_json=?,claim_token=NULL,lease_until=NULL
+            UPDATE tb_textbook_unit SET state='READY',content_json=?,claim_token=NULL,lease_until=NULL
             WHERE id=? AND state='RUNNING' AND claim_token=?
             """).params(payload, job.id(), job.token()).update();
         if (changed == 0) return;
         db.sql("""
-            UPDATE edu_textbook_edition SET published_at=? WHERE id=? AND published_at IS NULL
-            AND NOT EXISTS (SELECT 1 FROM edu_textbook_unit WHERE edition_id=? AND state<>'READY')
+            UPDATE tb_textbook_edition SET published_at=? WHERE id=? AND published_at IS NULL
+            AND NOT EXISTS (SELECT 1 FROM tb_textbook_unit WHERE edition_id=? AND state<>'READY')
             """).params(LocalDateTime.now(clock), job.editionId(), job.editionId()).update();
     }
 
     void failed(Job job) {
         var next = LocalDateTime.now(clock).plusMinutes(5L * job.attempts() * job.attempts());
         db.sql("""
-            UPDATE edu_textbook_unit SET state=?,next_attempt=?,claim_token=NULL,lease_until=NULL
+            UPDATE tb_textbook_unit SET state=?,next_attempt=?,claim_token=NULL,lease_until=NULL
             WHERE id=? AND state='RUNNING' AND claim_token=?
             """).params(job.attempts() >= MAX_ATTEMPTS ? "FAILED" : "QUEUED", next, job.id(), job.token()).update();
     }
 
     int retryFailed() {
-        return db.sql("UPDATE edu_textbook_unit SET state='QUEUED',attempts=0,next_attempt=? WHERE state='FAILED'")
+        return db.sql("UPDATE tb_textbook_unit SET state='QUEUED',attempts=0,next_attempt=? WHERE state='FAILED'")
             .param(LocalDateTime.now(clock)).update();
     }
 
     List<QueueCounts> counts() {
-        return db.sql("SELECT state,COUNT(*) AS count FROM edu_textbook_unit GROUP BY state ORDER BY state")
+        return db.sql("SELECT state,COUNT(*) AS count FROM tb_textbook_unit GROUP BY state ORDER BY state")
             .query(QueueCounts.class).list();
     }
 

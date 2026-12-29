@@ -4,9 +4,11 @@ import java.security.Principal;
 import java.util.Locale;
 import kr.edu.account.AccountView;
 import kr.edu.common.Input;
+import kr.edu.learning.reading.ReadingLibrary;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
@@ -15,12 +17,15 @@ class ReadingShelfController {
     private final StudyCatalog catalog;
     private final GuidedStudy study;
     private final ReadingShelf shelf;
+    private final ReadingLibrary library;
 
-    ReadingShelfController(AccountView view, StudyCatalog catalog, GuidedStudy study, ReadingShelf shelf) {
+    ReadingShelfController(AccountView view, StudyCatalog catalog, GuidedStudy study, ReadingShelf shelf,
+                           ReadingLibrary library) {
         this.view = view;
         this.catalog = catalog;
         this.study = study;
         this.shelf = shelf;
+        this.library = library;
     }
 
     @GetMapping("/learn/reading")
@@ -31,6 +36,7 @@ class ReadingShelfController {
         model.addAttribute("grade", catalog.grade(grade));
         model.addAttribute("schools", catalog.schools());
         model.addAttribute("book", shelf.grade(grade));
+        model.addAttribute("editions", library.grade(grade));
         String search = Input.bounded(q.strip(), 100);
         String needle = search.toLowerCase(Locale.ROOT);
         var pool = shelf.recommendations(grade);
@@ -46,5 +52,18 @@ class ReadingShelfController {
             .filter(unit -> unit.subject() == StudyCatalog.Subject.READING).toList());
         model.addAttribute("readingProgress", study.progress(learner));
         return "learning/reading-shelf";
+    }
+
+    @GetMapping("/learn/reading/books/{id}")
+    String read(@PathVariable String id, @RequestParam(defaultValue = "1") int page,
+                Principal principal, Model model) {
+        var edition = library.edition(id);
+        if (page < 1 || page > edition.pages().size()) throw Input.missing();
+        view.populate(model, principal);
+        model.addAttribute("grade", catalog.grade(edition.grade()));
+        model.addAttribute("edition", edition);
+        model.addAttribute("pageNumber", page);
+        model.addAttribute("readingPage", edition.pages().get(page - 1));
+        return "learning/reading/reader";
     }
 }

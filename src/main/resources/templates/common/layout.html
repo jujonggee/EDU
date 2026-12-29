@@ -9,12 +9,15 @@
     <meta th:if="${_csrf != null}" name="csrf-token" th:content="${_csrf.token}">
     <title th:text="${title + ' | edu'}">edu</title>
     <link rel="stylesheet" th:href="@{/assets/edu.css}">
+    <link rel="stylesheet" th:href="@{/assets/learning/experience.css}">
     <script defer th:src="@{/assets/edu.js}"></script>
     <script defer th:src="@{/assets/lists.js}"></script>
     <script th:if="${passkeysEnabled == true}" defer th:src="@{/assets/passkeys.js}"></script>
     <script defer th:if="${section == 'learn'}" th:src="@{/assets/edu-player.js}"></script>
 </head>
-<body th:classappend="${role == null ? 'public-page' : 'workspace'}">
+<body th:classappend="${role == null ? 'public-page' : 'workspace'}"
+      th:attr="data-school=${grade == null ? null : grade.number() <= 6 ? 'elementary' : grade.number() <= 9 ? 'middle' : 'high'},
+               data-grade=${grade == null ? null : grade.number()},data-screen=${section}">
     <a class="skip" href="#main">본문으로 이동</a>
     <aside class="sidebar" th:if="${role != null}">
         <a class="brand" th:href="@{/}"><span class="brand-mark" aria-hidden="true">배움</span> edu</a>

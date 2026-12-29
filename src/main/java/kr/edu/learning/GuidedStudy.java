@@ -37,7 +37,7 @@ class GuidedStudy {
 
     List<Attempt> recent(long learner, StudyCatalog.Unit unit) {
         return db.sql("""
-            SELECT submission_id,correct_count,question_count,submitted_at FROM edu_study_attempt
+            SELECT submission_id,correct_count,question_count,submitted_at FROM tb_study_attempt
             WHERE learner_id=? AND unit_id=? ORDER BY submitted_at DESC, submission_id DESC LIMIT 5
             """).params(learner, unit.id()).query((rs, n) ->
                 new Attempt(rs.getString("submission_id"), rs.getInt("correct_count"),
@@ -47,7 +47,7 @@ class GuidedStudy {
 
     String latestUnit(long learner) {
         return db.sql("""
-            SELECT unit_id FROM edu_study_attempt WHERE learner_id=?
+            SELECT unit_id FROM tb_study_attempt WHERE learner_id=?
             ORDER BY submitted_at DESC, submission_id DESC LIMIT 1
             """).param(learner).query(String.class).optional().orElse(null);
     }
@@ -55,7 +55,7 @@ class GuidedStudy {
     Map<String, UnitProgress> progress(long learner) {
         return db.sql("""
             SELECT unit_id, COUNT(*) AS attempts, MAX(100.0 * correct_count / question_count) AS best
-            FROM edu_study_attempt WHERE learner_id=? GROUP BY unit_id
+            FROM tb_study_attempt WHERE learner_id=? GROUP BY unit_id
             """).param(learner).query((rs, n) -> Map.entry(rs.getString("unit_id"),
                 new UnitProgress(rs.getInt("attempts"), (int) Math.round(rs.getDouble("best")))))
             .list().stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
@@ -65,7 +65,7 @@ class GuidedStudy {
         return db.sql("""
             SELECT subject, COUNT(DISTINCT unit_id) AS units, COUNT(*) AS attempts,
                 SUM(correct_count) AS correct_count, SUM(question_count) AS questions
-            FROM edu_study_attempt WHERE learner_id=? AND submitted_at>=? GROUP BY subject ORDER BY subject
+            FROM tb_study_attempt WHERE learner_id=? AND submitted_at>=? GROUP BY subject ORDER BY subject
             """).params(learner, LocalDateTime.now(clock).minusDays(days)).query((rs, n) ->
                 new Summary(StudyCatalog.Subject.valueOf(rs.getString("subject")), rs.getInt("units"),
                     rs.getInt("attempts"), rs.getInt("correct_count"), rs.getInt("questions"))).list();
@@ -77,7 +77,7 @@ class GuidedStudy {
         var answers = IntStream.range(0, questions.size()).mapToObj(index ->
             Long.toString(Input.number(fields.getOrDefault("q" + index, ""), 0, 3))).toList();
         records.one("SELECT id FROM tb_account WHERE id=? AND enabled=TRUE FOR UPDATE", learner);
-        var existing = db.sql("SELECT unit_id FROM edu_study_attempt WHERE learner_id=? AND submission_id=?")
+        var existing = db.sql("SELECT unit_id FROM tb_study_attempt WHERE learner_id=? AND submission_id=?")
             .params(learner, submission.toString()).query(String.class).optional();
         if (existing.isPresent()) {
             Input.require(existing.get().equals(unit.id()), "학습 화면에서 다시 제출해 주세요.");
@@ -86,7 +86,7 @@ class GuidedStudy {
         int correct = (int) IntStream.range(0, questions.size())
             .filter(index -> Integer.parseInt(answers.get(index)) == questions.get(index).correct()).count();
         records.write("""
-            INSERT INTO edu_study_attempt(learner_id,submission_id,unit_id,subject,answers,correct_count,question_count,submitted_at)
+            INSERT INTO tb_study_attempt(learner_id,submission_id,unit_id,subject,answers,correct_count,question_count,submitted_at)
             VALUES(?,?,?,?,?,?,?,?)
             """, learner, submission.toString(), unit.id(), unit.subject().name(), String.join(",", answers),
             correct, questions.size(), LocalDateTime.now(clock));
@@ -95,7 +95,7 @@ class GuidedStudy {
 
     Result result(long learner, StudyCatalog.Unit unit, UUID submission) {
         return db.sql("""
-            SELECT answers,correct_count,question_count FROM edu_study_attempt
+            SELECT answers,correct_count,question_count FROM tb_study_attempt
             WHERE learner_id=? AND unit_id=? AND submission_id=?
             """).params(learner, unit.id(), submission.toString()).query((rs, n) -> {
                 var answers = rs.getString("answers").split(",");

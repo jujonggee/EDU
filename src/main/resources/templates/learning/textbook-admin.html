@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: shell('판본·AI 생성 관리','admin',~{::main})}">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: shell('판본·AI 생성 관리','curriculum',~{::main})}">
 <body><main id="main" class="stack">
-    <header class="page-heading"><h1>판본·AI 생성 관리</h1><a th:href="@{/learn/textbooks}">교재 학습</a></header>
+    <header class="page-heading"><h1>판본·AI 생성 관리</h1><a th:if="${menuAccess['TEXTBOOKS']}" th:href="@{/learn/textbooks}">교재 학습</a></header>
     <section class="panel stack">
         <h2>자동 처리 상태</h2>
         <p th:text="${aiStatus}"></p>

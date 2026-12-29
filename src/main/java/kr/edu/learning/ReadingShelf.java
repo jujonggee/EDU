@@ -19,9 +19,7 @@ class ReadingShelf {
     private static final String LIBRARY_CATALOG =
         "https://www.nlcy.go.kr/NLCY/contents/C61000000000.do?detailSearch=true&pageNum=1&pageSize=10&isbnOp=isbn&isbnCode=";
 
-    record Recommendation(int grade, String title, String author, String genre, String language, String source) {
-        public boolean libraryListing() { return source.startsWith(LIBRARY_CATALOG); }
-    }
+    record Recommendation(int grade, String title, String author, String genre, String language, String source) {}
 
     private final Map<String, Book> books;
     private final Map<Integer, List<Recommendation>> pool;

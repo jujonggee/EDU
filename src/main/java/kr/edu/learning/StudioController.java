@@ -27,11 +27,11 @@ class StudioController {
         long owner = view.populate(model, principal).id();
         model.addAttribute("concepts", Concept.values());
         model.addAttribute("drafts", records.list("""
-            SELECT id,title,status,source_reference FROM edu_lesson
+            SELECT id,title,status,source_reference FROM tb_lesson
             WHERE author_id=? AND status<>'ARCHIVED' ORDER BY id DESC LIMIT 100
             """, owner));
         if (edit != null) model.addAttribute("edit", records.one("""
-            SELECT id,title,body,source_reference,status FROM edu_lesson
+            SELECT id,title,body,source_reference,status FROM tb_lesson
             WHERE author_id=? AND id=? AND status<>'ARCHIVED'
             """, owner, edit));
         return "learning/studio";
@@ -47,7 +47,7 @@ class StudioController {
         String body = "학습 목표\n" + goal + "\n\n판서 1 · " + concept.label() + "\n" + example.question()
             + "\n\n판서 2 · 단계별 힌트\n" + example.hint() + "\n\n판서 3 · 풀이 확인\n" + example.explanation();
         long id = records.insert("""
-            INSERT INTO edu_lesson(author_id,concept,title,body,source_reference) VALUES(?,?,?,?,?)
+            INSERT INTO tb_lesson(author_id,concept,title,body,source_reference) VALUES(?,?,?,?,?)
             """, owner, concept.name(), name, body, reference);
         ActivityTracking.target(request, "강의", id);
         return "redirect:/studio?edit=" + id + "#draft";
@@ -57,7 +57,7 @@ class StudioController {
     String edit(Principal principal, @PathVariable long id, @RequestParam String title, @RequestParam String body,
                 @RequestParam String source, RedirectAttributes redirect) {
         Records.requireAffected(records.write("""
-            UPDATE edu_lesson SET title=?,body=?,source_reference=?
+            UPDATE tb_lesson SET title=?,body=?,source_reference=?
             WHERE id=? AND author_id=? AND status='DRAFT'
             """, required(title,120), required(body,8000), required(source,250), id, AccountView.id(principal)));
         redirect.addFlashAttribute("feedback", "강의 초안을 저장했습니다.");
@@ -69,7 +69,7 @@ class StudioController {
                    RedirectAttributes redirect) {
         Input.require(reviewed, "교육과정, 저작권, 대본과 정답을 검수해 주세요.");
         Records.requireAffected(records.write("""
-            UPDATE edu_lesson SET status='PUBLISHED' WHERE id=? AND author_id=? AND status='DRAFT'
+            UPDATE tb_lesson SET status='PUBLISHED' WHERE id=? AND author_id=? AND status='DRAFT'
             """, id, AccountView.id(principal)));
         redirect.addFlashAttribute("feedback", "검수한 강의를 공개했습니다.");
         return "redirect:/studio";
@@ -78,7 +78,7 @@ class StudioController {
     @PostMapping("/{id}/delete")
     String delete(Principal principal, @PathVariable long id) {
         Records.requireAffected(records.write("""
-            UPDATE edu_lesson SET status='ARCHIVED' WHERE id=? AND author_id=? AND status<>'ARCHIVED'
+            UPDATE tb_lesson SET status='ARCHIVED' WHERE id=? AND author_id=? AND status<>'ARCHIVED'
             """, id, AccountView.id(principal)));
         return "redirect:/studio";
     }

@@ -9,7 +9,9 @@ import kr.edu.account.MenuAccess.Menu;
 final class ActivityRoutes {
     enum Section {
         LEARN(Menu.LEARN), TUTOR(Menu.TUTOR), REPORTS(Menu.REPORTS), STUDIO(Menu.STUDIO),
-        ACCOUNTS(Menu.ACCOUNTS), MENUS("메뉴 관리"), SETTINGS(Menu.SETTINGS);
+        ACCOUNTS(Menu.ACCOUNTS), MENUS(Menu.MENUS), SETTINGS(Menu.SETTINGS),
+        READING(Menu.READING), TEXTBOOKS(Menu.TEXTBOOKS), CURRICULUM(Menu.CURRICULUM),
+        GUARDIANS(Menu.GUARDIANS), HISTORY(Menu.HISTORY), USAGE(Menu.USAGE);
 
         private final String label;
 
@@ -25,13 +27,14 @@ final class ActivityRoutes {
     private static final Map<String, Route> ROUTES = new HashMap<>();
     static {
         view(LEARN, "/learn");
-        view(LEARN, "/learn/textbooks");
-        view(LEARN, "/learn/reading");
-        feature("GET", LEARN, "/learn/textbooks/{id}", "교재 판본 열기");
-        view(ACCOUNTS, "/admin/curriculum");
-        change(ACCOUNTS, "/admin/curriculum/import", "교재 판본 등록", "");
-        change(ACCOUNTS, "/admin/curriculum/retry", "AI 학습 단원 재생성 요청", "");
-        change(ACCOUNTS, "/admin/curriculum/sync", "교재 판본 목록 확인", "");
+        view(TEXTBOOKS, "/learn/textbooks");
+        view(READING, "/learn/reading");
+        feature("GET", READING, "/learn/reading/books/{id}", "책 본문 열기");
+        feature("GET", TEXTBOOKS, "/learn/textbooks/{id}", "교재 판본 열기");
+        view(CURRICULUM, "/admin/curriculum");
+        change(CURRICULUM, "/admin/curriculum/import", "교재 판본 등록", "");
+        change(CURRICULUM, "/admin/curriculum/retry", "AI 학습 단원 재생성 요청", "");
+        change(CURRICULUM, "/admin/curriculum/sync", "교재 판본 목록 확인", "");
         view(TUTOR, "/tutor");
         view(REPORTS, "/reports");
         view(STUDIO, "/studio");
@@ -46,9 +49,11 @@ final class ActivityRoutes {
         change(STUDIO, "/studio/{id}/publish", "강의 공개", "강의:id");
         change(STUDIO, "/studio/{id}/edit", "강의 수정", "강의:id");
         change(STUDIO, "/studio/{id}/delete", "강의 삭제·공개 종료", "강의:id");
-        view(ACCOUNTS, "/admin/guardians");
-        change(ACCOUNTS, "/admin/guardians", "학부모 계정 연결", "학생:student");
-        change(ACCOUNTS, "/admin/guardians/remove", "학부모 계정 연결 해제", "학생:student");
+        view(GUARDIANS, "/admin/guardians");
+        change(GUARDIANS, "/admin/guardians", "학부모 계정 연결", "학생:student");
+        change(GUARDIANS, "/admin/guardians/remove", "학부모 계정 연결 해제", "학생:student");
+        view(HISTORY, "/admin/history");
+        view(USAGE, "/admin/usage");
         view(ACCOUNTS, "/admin/accounts");
         view(MENUS, "/admin/menus");
         view(SETTINGS, "/settings");

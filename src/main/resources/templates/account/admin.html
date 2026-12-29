@@ -2,9 +2,9 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: shell('사용자 관리','admin',~{::main})}">
 <body><main id="main" class="stack" data-list-search>
     <header class="page-heading">
-        <h1>사용자 관리</h1><a th:href="@{/admin/guardians}">학부모 연결</a>
+        <h1>사용자 관리</h1><a th:if="${menuAccess['GUARDIANS']}" th:href="@{/admin/guardians}">학부모 연결</a>
         <div class="actions">
-            <a class="button" th:href="@{/admin/menus}">메뉴 관리</a>
+            <a class="button" th:if="${menuAccess['MENUS']}" th:href="@{/admin/menus}">메뉴 관리</a>
             <a class="button" href="#management-groups">사용자 그룹</a>
             <a class="button primary" th:href="@{/admin/accounts} + '#user-form'">사용자 등록</a>
         </div>

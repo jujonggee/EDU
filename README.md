@@ -29,7 +29,11 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\run-local.ps1
 ### 학년·학기·출판사별 교재와 AI 생성
 
 - **전과목 학습**에서 학년·학기·과목·출판사를 선택합니다. 초1~고3의 교과 공통 과정 394개와 등록된 출판사 교재 20종에 바로 열 수 있는 AI 기본 학습 자료를 제공합니다. 개념·예시를 읽고 확인 문제를 풀면 학습 리포트에 반영됩니다. 선택과목 개설 학년과 학기는 학교별로 다를 수 있습니다. 등록 교재는 [교과용도서 수정·보완 시스템](https://www.textbook.or.kr/search/searchAll.do)의 공개 서지에 연결합니다.
-- **필독서**의 추천 읽기 목록은 [`src/main/resources/learning/reading-pool.json`](src/main/resources/learning/reading-pool.json)에서 관리합니다. 제목·저자·장르·언어와 원문 또는 도서관 소장 정보 링크를 저장하며, 소스와 함께 커밋하면 `bootJar`에 포함됩니다. 학년별 미리 읽기와 독후 활동은 별도의 [`reading-shelf.json`](src/main/resources/learning/reading-shelf.json)에서 관리합니다.
+- **필독서**의 전체 본문은 [`learning/reading/editions.json`](src/main/resources/learning/reading/editions.json)에서 작품 ID와 학년, 본문 게시 근거, 페이지 순서별로 관리합니다. 현재 학년별 edu 창작 읽기 자료를 한 편씩 제공하며, 본문은 빌드한 JAR의 리소스에서 읽습니다. 본문을 추가할 때는 직접 제작했거나 게시 권한을 확인한 판본만 등록하고 권리 근거를 기록합니다. [`reading-pool.json`](src/main/resources/learning/reading-pool.json)은 추천 도서 서지 목록이며, [`reading-shelf.json`](src/main/resources/learning/reading-shelf.json)은 독후 활동용 미리 읽기 자료입니다.
+
+메뉴 관리에서 전체 사용 여부와 사용자별 권한을 별도로 설정할 수 있습니다. 관리자 기능은 관리자 역할에만 부여할 수 있으며, 메뉴 관리 자체는 잠금 방지를 위해 전체 중지와 현재 관리자 본인의 회수가 제한됩니다.
+
+기능 추가·제거 시 관련 코드와 화면·정적 리소스를 기능별 디렉터리에 두고, 메뉴 권한과 내비게이션, 다른 화면의 진입 링크, 권한에 따른 직접 URL 접근을 함께 확인합니다. 새 서비스 테이블은 `tb_`로 시작하며, 이미 적용한 Flyway 마이그레이션을 수정하는 대신 새 버전을 추가합니다. 기존 운영 DB를 올릴 때 V39는 학습 테이블을 이름 변경하므로 배포 전에 DB를 백업하고, 구버전 서버를 종료한 뒤 새 버전을 기동합니다.
 - 같은 PC에서 [Ollama](https://docs.ollama.com/capabilities/structured-outputs)의 로컬 모델을 실행하고 앱을 시작하는 PowerShell에서 `EDU_LOCAL_AI_MODEL`에 설치된 모델명을 지정합니다. 기본 접속은 `127.0.0.1:11434`이며 `EDU_LOCAL_AI_PORT`로 포트를 바꿀 수 있습니다. 앱이 실행 중이면 설명, 예시, 확장 활동, 객관식 문항, 해설을 차례로 생성합니다. 첫 판본은 완료된 단원부터 열리고, 개정판은 모든 단원이 형식 검증을 통과하면 공개됩니다.
 - 프로젝트 폴더에 로컬 AI가 준비된 Windows PC에서는 `bootRun`이 `data/local-ai/model-name.txt`를 읽고 Ollama를 자동 시작합니다. 설치된 모델과 실행 파일은 `data/local-ai`에 저장됩니다.
 - 관리자는 **판본·AI 생성 관리**에서 출처를 확인한 교재 목록을 JSON 배열로 등록할 수 있습니다. 앱은 시작 15초 후와 이후 1분마다 `data/textbook-feed.json` 또는 `EDU_TEXTBOOK_FEED`에 지정한 파일을 확인합니다. 관리 화면의 **판본 목록 다시 확인**으로 바로 읽을 수 있습니다. 출판사에서 제공한 서지와 학습 범위를 파일에 반영해야 새 판본이 등록됩니다. 기존 `seriesKey`를 유지하고 `revision`을 올리면 새 판본이 생성됩니다. 개정판을 준비하는 동안 기존 판본과 풀이 기록을 계속 이용할 수 있습니다.

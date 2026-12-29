@@ -5,7 +5,7 @@
     <header class="study-hero">
         <div><p class="study-kicker" th:text="|${grade.label()} · ${semester}학기|"></p>
             <h1>전과목 학습</h1><p>학년과 학기를 고른 뒤 과목과 출판사를 선택하세요.</p></div>
-        <a class="button" th:if="${role == 'ADMIN'}" th:href="@{/admin/curriculum}">판본·AI 생성 관리</a>
+        <a class="button" th:if="${menuAccess['CURRICULUM']}" th:href="@{/admin/curriculum}">판본·AI 생성 관리</a>
     </header>
     <section class="panel stack" aria-label="교재 검색">
         <form class="filter" method="get" th:action="@{/learn/textbooks}">

@@ -18,7 +18,6 @@
         <section class="panel stack study-text" aria-labelledby="study-text">
             <div class="section-head">
                 <h2 id="study-text" th:text="${readingBook != null ? '작품 미리 읽기' : unit.subject().name() == 'READING' ? '읽기 자료' : '개념과 예시'}"></h2>
-                <a th:if="${readingBook != null}" th:href="${readingBook.source()}" th:text="${readingBook.sourceLabel()}"></a>
             </div>
             <p th:each="paragraph : ${unit.paragraphs()}" th:text="${paragraph}"></p>
             <details class="study-extension">
