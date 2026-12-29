@@ -11,6 +11,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -25,7 +26,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.webauthn.api.AuthenticatorAssertionResponse;
-import org.springframework.security.web.webauthn.api.AuthenticatorAttachment;
 import org.springframework.security.web.webauthn.api.AuthenticatorAttestationResponse;
 import org.springframework.security.web.webauthn.api.AuthenticatorSelectionCriteria;
 import org.springframework.security.web.webauthn.api.PublicKeyCredential;
@@ -62,6 +62,7 @@ class Passkeys {
     private final JdbcOperations db;
     private final JdbcPublicKeyCredentialUserEntityRepository users;
     private final JdbcUserCredentialRepository credentials;
+    private final Origin origin;
     private final Webauthn4JRelyingPartyOperations relyingParty;
     private final HttpSessionSecurityContextRepository contexts = new HttpSessionSecurityContextRepository();
     private final TransactionTemplate transactions;
@@ -83,27 +84,24 @@ class Passkeys {
         this.passwords = passwords;
         this.json = json.copy().registerModule(new WebauthnJackson2Module());
         this.clock = clock;
-        this.relyingParty = origin.isBlank() ? null : relyingParty(origin);
+        this.origin = origin.isBlank() ? null : Origin.parse(origin.strip());
+        this.relyingParty = this.origin == null ? null : relyingParty(this.origin);
     }
 
-    private Webauthn4JRelyingPartyOperations relyingParty(String origin) {
-        URI uri = URI.create(origin);
-        if (!"https".equals(uri.getScheme()) || uri.getHost() == null || !uri.getRawPath().isEmpty()
-                || uri.getUserInfo() != null || uri.getRawQuery() != null || uri.getRawFragment() != null) {
-            throw new IllegalArgumentException("edu.security.passkey-origin에는 경로 없는 HTTPS 출처를 입력해 주세요.");
-        }
-        var rp = PublicKeyCredentialRpEntity.builder().id(uri.getHost()).name("edu").build();
-        var operations = new Webauthn4JRelyingPartyOperations(users, credentials, rp, Set.of(origin));
+    private Webauthn4JRelyingPartyOperations relyingParty(Origin origin) {
+        var rp = PublicKeyCredentialRpEntity.builder().id(origin.host()).name("아빠니아 APANIA").build();
+        var operations = new Webauthn4JRelyingPartyOperations(users, credentials, rp, Set.of(origin.url()));
         operations.setCustomizeRequestOptions(options -> options.timeout(TIMEOUT)
             .userVerification(UserVerificationRequirement.REQUIRED));
         operations.setCustomizeCreationOptions(options -> options.timeout(TIMEOUT)
-            .authenticatorSelection(AuthenticatorSelectionCriteria.builder().authenticatorAttachment(AuthenticatorAttachment.PLATFORM)
-                .residentKey(ResidentKeyRequirement.REQUIRED).userVerification(UserVerificationRequirement.REQUIRED).build()));
+            .authenticatorSelection(AuthenticatorSelectionCriteria.builder().residentKey(ResidentKeyRequirement.REQUIRED)
+                .userVerification(UserVerificationRequirement.REQUIRED).build()));
         return operations;
     }
 
     boolean enabled(HttpServletRequest request) {
-        return relyingParty != null && request.isSecure();
+        return origin != null && request.isSecure() && origin.host().equalsIgnoreCase(request.getServerName())
+            && request.getServerPort() == origin.port();
     }
 
     List<String> registered(Account account) {
@@ -237,4 +235,20 @@ class Passkeys {
     }
 
     private record Challenge(Object options, Instant expires, AtomicBoolean used) { }
+
+    private record Origin(String host, int port) {
+        static Origin parse(String value) {
+            URI uri = URI.create(value);
+            String host = uri.getHost();
+            if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null || host.contains(":")
+                    || host.matches("[0-9.]+") || host.endsWith(".")
+                    || !Set.of("", "/").contains(uri.getRawPath()) || uri.getPort() == 0 || uri.getPort() > 65535
+                    || uri.getRawUserInfo() != null || uri.getRawQuery() != null || uri.getRawFragment() != null) {
+                throw new IllegalArgumentException("edu.security.passkey-origin에는 도메인 기반 HTTPS 주소를 입력해 주세요.");
+            }
+            return new Origin(host.toLowerCase(Locale.ROOT), uri.getPort() < 0 ? 443 : uri.getPort());
+        }
+
+        String url() { return "https://" + host + (port == 443 ? "" : ":" + port); }
+    }
 }

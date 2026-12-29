@@ -62,7 +62,7 @@ class WebSecurity {
                     var user = authentication.get();
                     return new AuthorizationDecision(user.isAuthenticated()
                         && user.getPrincipal() instanceof AccountService.SignedIn signedIn
-                        && menus.allows(Long.parseLong(signedIn.getUsername()), signedIn.role, menu));
+                        && menus.allows(Long.parseLong(signedIn.getUsername()), menu));
                 });
             }
             auth.requestMatchers("/admin/**").hasRole("ADMIN")

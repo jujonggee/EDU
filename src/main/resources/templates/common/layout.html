@@ -3,16 +3,21 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#061536">
-    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#17172e">
+    <meta name="application-name" content="아빠니아 APANIA">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="아빠니아">
     <meta th:if="${_csrf != null}" name="csrf-token" th:content="${_csrf.token}">
-    <title th:text="${title + ' | edu'}">edu</title>
+    <title th:text="${title + ' | 아빠니아 APANIA'}">아빠니아 APANIA</title>
+    <link rel="icon" type="image/png" th:href="@{/assets/brand/apania-icon.png}">
+    <link rel="apple-touch-icon" sizes="180x180" th:href="@{/assets/brand/apania-180.png}">
+    <link rel="manifest" th:href="@{/assets/brand/apania.webmanifest}">
     <link rel="stylesheet" th:href="@{/assets/edu.css}">
     <link rel="stylesheet" th:href="@{/assets/learning/experience.css}">
     <script defer th:src="@{/assets/edu.js}"></script>
     <script defer th:src="@{/assets/lists.js}"></script>
     <script th:if="${passkeysEnabled == true}" defer th:src="@{/assets/passkeys.js}"></script>
+    <script th:if="${section == 'login' or section == 'settings'}" defer th:src="@{/assets/brand/install.js}"></script>
     <script defer th:if="${section == 'learn'}" th:src="@{/assets/edu-player.js}"></script>
 </head>
 <body th:classappend="${role == null ? 'public-page' : 'workspace'}"
@@ -21,7 +26,9 @@
                data-account-preview=${delegatedLogin == true ? 'true' : null}">
     <a class="skip" href="#main">본문으로 이동</a>
     <aside class="sidebar" th:if="${role != null}">
-        <a class="brand" th:href="@{/}"><span class="brand-mark" aria-hidden="true">배움</span> edu</a>
+        <a class="brand" th:href="@{/}" aria-label="아빠니아 APANIA 홈">
+            <th:block th:replace="~{common/layout :: brandMark}"></th:block>
+        </a>
         <nav class="sidebar-nav" aria-label="메인 메뉴">
             <th:block th:replace="~{common/layout :: menuLinks(${section})}"></th:block>
         </nav>
@@ -42,10 +49,12 @@
         </details>
     </aside>
     <div class="content">
-        <a class="brand public-brand" th:if="${role == null}" th:href="@{/login}"><span class="brand-mark" aria-hidden="true">배움</span> edu</a>
+        <a class="brand public-brand" th:if="${role == null}" th:href="@{/login}" aria-label="아빠니아 APANIA 홈">
+            <th:block th:replace="~{common/layout :: brandMark}"></th:block>
+        </a>
         <header class="topbar" th:if="${role != null}">
             <button type="button" data-back hidden><span aria-hidden="true">←</span> 이전 화면</button>
-            <span class="topbar-title" th:text="${title}">edu</span>
+            <span class="topbar-title" th:text="${title}">아빠니아 APANIA</span>
             <a th:if="${menuAccess['SETTINGS']}" th:href="@{/settings}" aria-label="계정 설정">계정</a>
         </header>
         <div class="page">
@@ -57,11 +66,25 @@
             <main th:replace="${content}"></main>
         </div>
     </div>
-    <div th:remove="all"><th:block th:fragment="menuLinks(current)">
+    <div th:remove="all">
+        <th:block th:fragment="brandMark">
+            <img class="brand-mark" th:src="@{/assets/brand/apania-icon.png}" alt="" width="38" height="38">
+            <span class="brand-name"><strong>APANIA</strong><small>아빠니아</small></span>
+        </th:block>
+        <details th:fragment="homeInstall" class="home-install" data-home-install>
+            <summary>홈 화면에 추가</summary>
+            <div class="stack">
+                <button type="button" class="primary" hidden data-install-button>아빠니아 설치</button>
+                <p><strong>iPhone·iPad</strong> Safari에서 공유를 열고 <strong>홈 화면에 추가</strong>를 선택하세요.</p>
+                <p><strong>Android</strong> Chrome의 ⋮ 메뉴에서 <strong>앱 설치</strong> 또는 <strong>홈 화면에 추가</strong>를 선택하세요.</p>
+            </div>
+        </details>
+        <th:block th:fragment="menuLinks(current)">
         <th:block th:each="item : ${navigationMenus}">
             <a th:href="@{${item.path()}}" th:text="${item.label()}"
                th:attr="aria-current=${current == item.section() ? 'page' : null}"></a>
         </th:block>
-    </th:block></div>
+        </th:block>
+    </div>
 </body>
 </html>

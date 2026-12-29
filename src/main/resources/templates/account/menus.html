@@ -25,7 +25,7 @@
     </section>
     <section class="panel stack" id="menu-settings">
         <h2>전체 메뉴 사용 설정</h2>
-        <p class="muted">전체 사용 중지는 사용자별 권한보다 우선합니다. 메뉴 관리는 잠금 방지를 위해 사용자별로만 제한할 수 있습니다.</p>
+        <p class="muted">전체 사용을 중지하면 사용자와 묶음에 부여한 권한도 차단됩니다. 메뉴 관리는 관리자 잠금 방지 대상입니다.</p>
         <div class="table-wrap"><table>
             <thead><tr><th scope="col">메뉴</th><th scope="col">상태</th><th scope="col">변경</th></tr></thead>
             <tbody><tr th:each="row : ${menuRows}">
@@ -78,8 +78,13 @@
                                         th:checked="${bundleEditor.defaultForRole()}">
                 <span th:text="|${bundleEditor.role().label()} 역할 전체에 기본 적용|"></span>
             </label>
-            <p class="muted">기본 적용은 현재 계정과 새 계정에 적용됩니다. 묶음이 부여한 권한은 개별 설정이 차단이어도 허용됩니다. 전체 사용 중지된 메뉴는 계속 차단됩니다.</p>
+            <p class="muted">역할 전체에 기본 적용하면 사용자 지정 묶음이 없는 계정에 선택한 메뉴만 열립니다. 여러 기본 묶음의 메뉴는 합쳐집니다.</p>
             <div class="actions"><button type="submit" class="primary">묶음 저장</button></div>
+        </form>
+        <form class="actions" th:if="${roleRestricted}" method="post"
+              th:action="@{/admin/menus/role-defaults/{role}(role=${bundleEditor.role().name()})}"
+              data-confirm="역할 묶음으로 제한된 메뉴를 기존 역할 기본 메뉴로 복원할까요?">
+            <button type="submit" th:text="|${bundleEditor.role().label()} 역할 기본 메뉴 복원|"></button>
         </form>
     </section>
     <section class="panel stack" id="user-menus">
@@ -101,10 +106,10 @@
             <a th:href="@{/admin/menus(role=${userRole.name()},user=${selectedUser})} + '#permission-bundles'"
                th:text="|${userRole.label()} 역할 권한 묶음 만들기|"></a>
         </p>
-        <form th:if="${selectedUser != null and !#lists.isEmpty(userBundles)}"
+        <form th:if="${selectedUser != null and (!#lists.isEmpty(userBundles) or personalScope)}"
               class="stack" method="post" th:action="@{/admin/menus/users/{user}/bundles(user=${selectedUser})}">
             <fieldset>
-                <legend>부여할 권한 묶음</legend>
+                <legend>사용자 지정 묶음</legend>
                 <div class="check-grid">
                     <label class="check" th:each="bundle : ${userBundles}">
                         <input type="checkbox" name="bundle" th:value="${bundle.id()}"
@@ -113,22 +118,30 @@
                     </label>
                 </div>
             </fieldset>
-            <div class="actions"><button type="submit">부여 설정 저장</button></div>
+            <p class="muted">저장하면 역할 기본 묶음 대신 여기에 선택한 묶음이 적용됩니다. 모두 해제하면 묶음 권한이 회수됩니다.</p>
+            <div class="actions">
+                <button type="submit" name="useBundles" value="true">사용자 지정 묶음 저장</button>
+                <button th:if="${personalScope}" type="submit" name="useBundles" value="false">역할 설정 따르기</button>
+            </div>
         </form>
         <div th:if="${selectedUser != null}" class="table-wrap"><table>
-            <thead><tr><th scope="col">메뉴</th><th scope="col">권한</th><th scope="col">변경</th></tr></thead>
-            <tbody><tr th:each="row : ${userMenus}">
-                <th scope="row" th:text="${row.menu.label()}"></th>
+            <thead><tr><th scope="col">메뉴</th><th scope="col">실제 권한</th><th scope="col">사용자별 설정</th></tr></thead>
+            <tbody><tr th:each="row : ${userMenus}" th:with="decision=${row.decision()}">
+                <th scope="row" th:text="${decision.menu().label()}"></th>
                 <td>
-                    <span th:text="${row.enabled and row.allowed ? '허용' : '차단'}"></span>
-                    <small th:unless="${row.enabled}" class="muted">(전체 사용 중지)</small>
+                    <span class="pill" th:classappend="${decision.allowed() ? 'success' : 'warning'}"
+                          th:text="${decision.allowed() ? '허용' : '차단'}"></span>
+                    <small class="muted" th:text="${decision.source().label()}"></small>
                 </td>
-                <td><span th:if="${row.locked}" class="muted">현재 관리자 권한 보호</span>
-                <span th:if="${row.bundleGranted}" class="muted">권한 묶음으로 허용</span>
-                <form th:unless="${row.locked or row.bundleGranted}" method="post" th:action="@{/admin/menus/users/{user}/{menu}(user=${selectedUser},menu=${row.menu.name()})}">
-                    <input type="hidden" name="allowed" th:value="${!row.allowed}">
-                    <button type="submit" th:text="${row.allowed ? '권한 회수' : '권한 부여'}"
-                            th:attr="aria-label=|${row.menu.label()} ${row.allowed ? '권한 회수' : '권한 부여'}|"></button>
+                <td><span th:if="${row.locked()}" class="muted">현재 관리자 권한 보호</span>
+                <form th:unless="${row.locked()}" class="actions" method="post"
+                      th:action="@{/admin/menus/users/{user}/{menu}(user=${selectedUser},menu=${decision.menu().name()})}">
+                    <select name="allowed" th:aria-label="|${decision.menu().label()} 사용자별 설정|">
+                        <option value="inherit" th:selected="${decision.userAllowed() == null}">상속</option>
+                        <option value="true" th:selected="${decision.userAllowed() == true}">허용</option>
+                        <option value="false" th:selected="${decision.userAllowed() == false}">차단</option>
+                    </select>
+                    <button type="submit" th:aria-label="|${decision.menu().label()} 권한 저장|">저장</button>
                 </form></td>
             </tr></tbody>
         </table></div>

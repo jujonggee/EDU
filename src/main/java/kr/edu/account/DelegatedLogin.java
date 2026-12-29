@@ -63,7 +63,7 @@ class DelegatedLogin {
     static Optional<Account> authorizedAdmin(AccountService accounts, MenuAccess menus, Delegation delegation) {
         return accounts.find(delegation.adminId())
             .filter(admin -> admin.enabled && admin.role == Account.Role.ADMIN && admin.authVersion == delegation.adminVersion())
-            .filter(admin -> menus.allows(admin.id(), admin.role, Menu.ACCOUNTS));
+            .filter(admin -> menus.allows(admin.id(), Menu.ACCOUNTS));
     }
 
     private void switchSession(HttpServletRequest request, HttpServletResponse response, SignedIn user) {

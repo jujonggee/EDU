@@ -39,7 +39,8 @@ class StudyController {
     String unit(@PathVariable String id, @RequestParam(required = false) UUID result,
                 @RequestParam(required = false) Long editionId,
                 Principal principal, Model model) {
-        menus.require(principal, unitMenu(id, editionId));
+        var menu = unitMenu(id, editionId);
+        menus.require(principal, menu);
         long learner = view.populate(model, principal).id();
         var unit = catalog.unit(id);
         model.addAttribute("unit", unit);
@@ -47,6 +48,11 @@ class StudyController {
         model.addAttribute("edition", edition);
         model.addAttribute("editionContext", editionId != null && edition != null ? editionId : null);
         model.addAttribute("readingBook", shelf.byUnit(id));
+        model.addAttribute("courseSection", switch (menu) {
+            case TEXTBOOKS -> "textbooks";
+            case READING -> "reading";
+            default -> "learn";
+        });
         model.addAttribute("grade", catalog.grade(unit.grade()));
         model.addAttribute("submission", UUID.randomUUID());
         model.addAttribute("recentAttempts", study.recent(learner, unit));

@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{common/layout :: shell(${unit.title()},${readingBook != null ? 'reading' : edition != null ? 'textbooks' : 'learn'},~{::main})}">
+      th:replace="~{common/layout :: shell(${unit.title()},${courseSection},~{::main})}">
 <body><main id="main" class="stack">
-    <a th:if="${edition == null and readingBook == null}" class="study-back" th:href="@{/learn(grade=${grade.number()},subject=${unit.subject().name()})}">← 같은 학년의 단원 보기</a>
+    <a th:if="${courseSection == 'learn'}" class="study-back" th:href="@{/learn(grade=${grade.number()},subject=${unit.subject().name()})}">← 같은 학년의 단원 보기</a>
+    <a th:if="${courseSection == 'textbooks' and edition == null}" class="study-back" th:href="@{/learn/textbooks(grade=${grade.number()})}">← 교재 목록</a>
     <a th:if="${readingBook != null}" class="study-back" th:href="@{/learn/reading(grade=${grade.number()})}">← 학년별 필독서</a>
     <a th:if="${edition != null}" class="study-back" th:href="@{/learn/textbooks/{id}(id=${edition.id()})}">← 교재 단원 목록</a>
     <header class="study-hero">
@@ -52,7 +53,8 @@
                 </ol>
                 <div class="actions">
                     <a class="button primary" th:href="@{/learn/course/{id}(id=${unit.id()},editionId=${editionContext})}">다시 풀기</a>
-                    <a class="button" th:if="${edition == null and readingBook == null}" th:href="@{/learn(grade=${grade.number()})}">다른 단원 보기</a>
+                    <a class="button" th:if="${courseSection == 'learn'}" th:href="@{/learn(grade=${grade.number()})}">다른 단원 보기</a>
+                    <a class="button" th:if="${courseSection == 'textbooks' and edition == null}" th:href="@{/learn/textbooks(grade=${grade.number()})}">교재 목록</a>
                     <a class="button" th:if="${readingBook != null}" th:href="@{/learn/reading(grade=${grade.number()})}">필독서 목록</a>
                     <a class="button" th:if="${edition != null}" th:href="@{/learn/textbooks/{id}(id=${edition.id()})}">다른 단원 보기</a>
                 </div>

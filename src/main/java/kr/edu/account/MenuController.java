@@ -7,6 +7,7 @@ import java.util.Objects;
 import java.util.Set;
 import kr.edu.account.Account.Role;
 import kr.edu.account.MenuAccess.Menu;
+import kr.edu.common.Input;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -40,7 +41,7 @@ class MenuController {
         var global = menus.globalSettings();
         model.addAttribute("navigationOrder", menus.navigation());
         model.addAttribute("menuRows", Arrays.stream(Menu.values())
-            .map(menu -> new MenuRow(menu, global.getOrDefault(menu, true), true, false, false)).toList());
+            .map(menu -> new GlobalMenuRow(menu, !menu.canDisableGlobally() || global.getOrDefault(menu, true))).toList());
         var users = accounts.all().stream()
             .map(account -> new UserOption(account.id(), accounts.name(account), accounts.login(account), account.role()))
             .toList();
@@ -50,20 +51,17 @@ class MenuController {
         model.addAttribute("permissionBundles", bundles.forRole(editor.role()));
         model.addAttribute("bundleEditor", editor);
         model.addAttribute("bundleMenus", bundles.availableMenus(editor.role()));
+        model.addAttribute("roleRestricted", bundles.roleRestricted(editor.role()));
         model.addAttribute("selectedUser", user);
         if (user != null) {
             var account = accounts.get(user);
-            var permissions = menus.permissions(user);
-            var bundleGrants = menus.bundleGrants(account);
+            var decisions = menus.decisions(user);
             model.addAttribute("userRole", account.role());
             model.addAttribute("userBundles", bundles.forRole(account.role()));
             model.addAttribute("assignedBundles", bundles.assigned(user));
+            model.addAttribute("personalScope", bundles.hasPersonalScope(user));
             model.addAttribute("userMenus", Arrays.stream(Menu.values()).filter(menu -> menu.eligible(account.role()))
-                .map(menu -> {
-                    boolean granted = bundleGrants.contains(menu);
-                    return new MenuRow(menu, global.getOrDefault(menu, true),
-                        granted || permissions.getOrDefault(menu, true), menu == Menu.MENUS && user == actorId, granted);
-                }).toList());
+                .map(menu -> new UserMenuRow(decisions.get(menu), menu == Menu.MENUS && user == actorId)).toList());
         }
         return "account/menus";
     }
@@ -81,11 +79,20 @@ class MenuController {
 
     @PostMapping("/admin/menus/users/{user}/bundles")
     String assignBundles(@PathVariable long user, @RequestParam(required = false) Set<Long> bundle,
+                         @RequestParam(defaultValue = "true") boolean useBundles,
                          RedirectAttributes redirect) {
-        bundles.assign(user, Objects.requireNonNullElse(bundle, Set.of()));
+        bundles.assign(user, Objects.requireNonNullElse(bundle, Set.of()), useBundles);
         redirect.addAttribute("user", user);
         redirect.addFlashAttribute("feedback", "사용자에게 부여한 권한 묶음을 저장했습니다.");
         return "redirect:/admin/menus#user-menus";
+    }
+
+    @PostMapping("/admin/menus/role-defaults/{role}")
+    String restoreRoleDefaults(@PathVariable Role role, RedirectAttributes redirect) {
+        bundles.restoreRoleDefaults(role);
+        redirect.addAttribute("role", role);
+        redirect.addFlashAttribute("feedback", "역할 기본 메뉴를 복원했습니다.");
+        return "redirect:/admin/menus#permission-bundles";
     }
 
     @PostMapping("/admin/menus/order/{item}")
@@ -107,17 +114,21 @@ class MenuController {
     }
 
     @PostMapping("/admin/menus/users/{user}/{menu}")
-    String permission(@PathVariable long user, @PathVariable Menu menu, @RequestParam boolean allowed, Principal principal,
+    String permission(@PathVariable long user, @PathVariable Menu menu, @RequestParam String allowed, Principal principal,
                       RedirectAttributes redirect) {
-        if (!allowed && menu == Menu.MENUS && user == AccountView.id(principal)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "자신의 메뉴 관리 권한은 해제할 수 없습니다.");
-        }
-        menus.setAllowed(accounts.get(user), menu, allowed);
+        Boolean permission = switch (allowed) {
+            case "true" -> true;
+            case "false" -> false;
+            case "inherit" -> null;
+            default -> throw Input.bad("메뉴 권한 설정을 확인해 주세요.");
+        };
+        menus.setAllowed(AccountView.id(principal), user, menu, permission);
         redirect.addFlashAttribute("feedback", "사용자 메뉴 권한을 저장했습니다.");
         redirect.addAttribute("user", user);
         return "redirect:/admin/menus#user-menus";
     }
 
-    record MenuRow(Menu menu, boolean enabled, boolean allowed, boolean locked, boolean bundleGranted) { }
+    record GlobalMenuRow(Menu menu, boolean enabled) { }
+    record UserMenuRow(MenuAccess.Decision decision, boolean locked) { }
     record UserOption(long id, String name, String login, Account.Role role) { }
 }

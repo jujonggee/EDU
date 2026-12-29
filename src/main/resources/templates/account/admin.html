@@ -16,7 +16,7 @@
                 <th scope="row" th:text="${user.login}"></th><td th:text="${user.name}"></td><td th:text="${user.phone}"></td>
                 <td th:text="${user.role.label()}"></td>
                 <td th:text="${user.group?.name ?: '—'}"></td>
-                <td><span class="pill" th:classappend="${user.enabled ? 'green' : 'warning'}" th:text="${user.enabled ? '허용' : '차단'}"></span></td>
+                <td><span class="pill" th:classappend="${user.enabled ? 'success' : 'warning'}" th:text="${user.enabled ? '허용' : '차단'}"></span></td>
                 <td><div class="actions">
                     <form th:if="${delegatedLogin != true and user.enabled and user.id != actorId}" method="post"
                           th:action="@{/admin/accounts/{id}/act-as(id=${user.id})}">

@@ -14,14 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 class PermissionBundles {
-    static final String MENU_GRANTS = """
-        FROM tb_permission_bundle bundle JOIN tb_permission_bundle_menu grant_menu ON grant_menu.bundle_id=bundle.id
-        WHERE bundle.role=:role AND (bundle.default_for_role=TRUE OR EXISTS (
-            SELECT 1 FROM tb_account_permission_bundle assignment
-            WHERE assignment.bundle_id=bundle.id AND assignment.account_id=:account
-        ))
-        """;
-
     record Bundle(long id, String name, boolean defaultForRole) { }
     record Editor(Long id, Role role, String name, boolean defaultForRole, Set<Menu> menus) { }
     private record Definition(Role role, String name, boolean defaultForRole) { }
@@ -58,12 +50,26 @@ class PermissionBundles {
         return db.sql("SELECT bundle_id FROM tb_account_permission_bundle WHERE account_id=?").param(user).query(Long.class).set();
     }
 
+    boolean hasPersonalScope(long user) {
+        return db.sql("SELECT account_id FROM tb_account_bundle_scope WHERE account_id=?")
+            .param(user).query(Long.class).optional().isPresent();
+    }
+
+    boolean roleRestricted(Role role) {
+        return db.sql("SELECT restricted FROM tb_role_bundle_scope WHERE role=?")
+            .param(role.name()).query(Boolean.class).single();
+    }
+
+    private void lockRole(Role role) {
+        db.sql("SELECT role FROM tb_role_bundle_scope WHERE role=? FOR UPDATE").param(role.name()).query(String.class).single();
+    }
+
     @Transactional
     public long save(Long id, Role role, String name, boolean defaultForRole, Set<Menu> menus) {
         String label = Input.bounded(name.strip(), 80);
         Input.require(!label.isBlank(), "권한 묶음 이름을 입력해 주세요.");
-        Input.require(!menus.isEmpty(), "메뉴를 하나 이상 선택해 주세요.");
         Input.require(availableMenus(role).containsAll(menus), "선택한 역할에서 제공하는 메뉴를 선택해 주세요.");
+        lockRole(role);
         long bundle;
         try {
             if (id == null) {
@@ -84,13 +90,29 @@ class PermissionBundles {
         for (Menu menu : menus) {
             db.sql("INSERT INTO tb_permission_bundle_menu(bundle_id,menu) VALUES(?,?)").params(bundle, menu.name()).update();
         }
+        if (defaultForRole) {
+            db.sql("UPDATE tb_role_bundle_scope SET restricted=TRUE WHERE role=?").param(role.name()).update();
+        }
         return bundle;
     }
 
     @Transactional
-    public void assign(long user, Set<Long> bundles) {
+    public void restoreRoleDefaults(Role role) {
+        lockRole(role);
+        db.sql("UPDATE tb_permission_bundle SET default_for_role=FALSE WHERE role=? AND default_for_role=TRUE")
+            .param(role.name()).update();
+        db.sql("UPDATE tb_role_bundle_scope SET restricted=FALSE WHERE role=?").param(role.name()).update();
+    }
+
+    @Transactional
+    public void assign(long user, Set<Long> bundles, boolean useBundles) {
         String role = db.sql("SELECT role FROM tb_account WHERE id=? FOR UPDATE").param(user).query(String.class)
             .optional().orElseThrow(Input::missing);
+        if (!useBundles) {
+            db.sql("DELETE FROM tb_account_permission_bundle WHERE account_id=?").param(user).update();
+            db.sql("DELETE FROM tb_account_bundle_scope WHERE account_id=?").param(user).update();
+            return;
+        }
         if (!bundles.isEmpty()) {
             long valid = db.sql("SELECT COUNT(*) FROM tb_permission_bundle WHERE role=:role AND id IN (:bundles)")
                 .param("role", role).param("bundles", bundles).query(Long.class).single();
@@ -100,5 +122,7 @@ class PermissionBundles {
         for (long bundle : bundles) {
             db.sql("INSERT INTO tb_account_permission_bundle(account_id,bundle_id) VALUES(?,?)").params(user, bundle).update();
         }
+        db.sql("INSERT INTO tb_account_bundle_scope(account_id) VALUES(?) ON DUPLICATE KEY UPDATE account_id=VALUES(account_id)")
+            .param(user).update();
     }
 }

@@ -1,6 +1,3 @@
-my-edu.duckdns.org {
-	reverse_proxy 127.0.0.1:8093 {
-		header_down Location "^http://my-edu[.]duckdns[.]org(:[0-9]+)?/" "https://my-edu.duckdns.org/"
-		header_down Set-Cookie "^(EDU_SESSION=[^;]+; Path=/); HttpOnly" "$1; Secure; HttpOnly"
-	}
+{$APANIA_DOMAIN:my-edu.duckdns.org} {
+	reverse_proxy 127.0.0.1:8093
 }

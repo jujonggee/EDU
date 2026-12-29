@@ -68,6 +68,7 @@ final class ActivityRoutes {
         change(MENUS, "/admin/menus/{menu}", "전체 메뉴 설정 변경", "메뉴:menu");
         change(MENUS, "/admin/menus/order/{item}", "메뉴 순서 변경", "메뉴:item");
         change(MENUS, "/admin/menus/permission-bundles", "권한 묶음 저장", "권한묶음:id");
+        change(MENUS, "/admin/menus/role-defaults/{role}", "역할 기본 메뉴 복원", "");
         change(MENUS, "/admin/menus/users/{user}/bundles", "교사 권한 묶음 변경", "사용자:user");
         change(MENUS, "/admin/menus/users/{user}/{menu}", "사용자 메뉴 권한 변경", "사용자:user 메뉴:menu");
         change(SETTINGS, "/settings/passkeys/register", "패스키 등록", "");

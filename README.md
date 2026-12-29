@@ -1,4 +1,4 @@
-# edu
+# 아빠니아 APANIA
 
 초·중등 학습 프로젝트입니다. RentalManager와 같은 Spring Boot, Thymeleaf, Spring Security, JPA/JdbcClient, Flyway 구조에 맞춰 구성했습니다. 로그인, 사용자·그룹 관리, 메뉴 순서와 권한 묶음, 수정 이력, 기능 이용 현황은 기존 화면과 처리 방식을 바탕으로 합니다.
 
@@ -31,9 +31,11 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\run-local.ps1
 - **전과목 학습**에서 학년·학기·과목·출판사를 선택합니다. 초1~고3의 교과 공통 과정 394개와 등록된 출판사 교재 20종에 바로 열 수 있는 AI 기본 학습 자료를 제공합니다. 개념·예시를 읽고 확인 문제를 풀면 학습 리포트에 반영됩니다. 선택과목 개설 학년과 학기는 학교별로 다를 수 있습니다. 등록 교재는 [교과용도서 수정·보완 시스템](https://www.textbook.or.kr/search/searchAll.do)의 공개 서지에 연결합니다.
 - **필독서**의 **바로 읽기**에는 학년별 edu 창작 자료 20편이 있습니다. 학년별 전용 본문은 [`learning/reading/editions.json`](src/main/resources/learning/reading/editions.json)에, 초등 저학년·고학년, 중등, 고등에서 공동으로 권장하는 단편은 [`learning/reading/collections`](src/main/resources/learning/reading/collections)에 둡니다. 본문을 추가할 때는 직접 제작했거나 게시 권한을 확인한 판본만 등록하고 권리 근거를 기록합니다. [`reading-pool.json`](src/main/resources/learning/reading-pool.json)은 추천 도서 서지 목록이며, [`reading-shelf.json`](src/main/resources/learning/reading-shelf.json)은 독후 활동용 미리 읽기 자료입니다.
 
-메뉴 관리의 **역할별 권한 묶음**에서 학생·학부모·교사·관리자에 맞는 메뉴를 선택해 저장합니다. 역할 전체에 기본 적용하거나 **사용자별 권한**에서 같은 역할의 특정 계정에 부여할 수 있습니다. 권한 묶음은 메뉴 사용을 허용하며 전체 사용 중지가 우선합니다. 관리자 기능은 관리자 역할에만 부여할 수 있으며, 메뉴 관리 자체는 잠금 방지를 위해 전체 중지와 현재 관리자 본인의 회수가 제한됩니다.
+메뉴 관리의 **역할별 권한 묶음**에서 학생·학부모·교사·관리자에 맞는 메뉴를 선택합니다. 역할 전체에 기본 적용하면 적용된 묶음에 포함된 메뉴만 열립니다. **사용자 지정 묶음**을 저장하면 해당 계정은 자신의 묶음 선택을 따릅니다. 선택을 모두 해제해 저장하면 묶음 권한도 모두 회수됩니다. **역할 설정 따르기**로 개인 묶음 제한을 해제할 수 있습니다.
 
-기능 추가·제거 시 관련 코드와 화면·정적 리소스를 기능별 디렉터리에 두고, 메뉴 권한과 내비게이션, 다른 화면의 진입 링크, 권한에 따른 직접 URL 접근을 함께 확인합니다. 화면과 메뉴는 PC, 태블릿, 모바일에서 글자 줄바꿈, 터치 영역, 가로 넘침, 키보드 접근을 확인합니다. 새 서비스 테이블은 `tb_`로 시작하며, 이미 적용한 Flyway 마이그레이션을 수정하는 대신 새 버전을 추가합니다. 기존 운영 DB를 올릴 때 V39는 학습 테이블을 이름 변경하므로 배포 전에 DB를 백업하고, 구버전 서버를 종료한 뒤 새 버전을 기동합니다.
+전체 사용 중지와 역할 제한이 우선하며, 사용자별 **허용·차단**은 묶음보다 우선합니다. **상속**은 사용자별 설정을 지우고 적용 중인 묶음을 다시 따릅니다. 메뉴 관리 화면은 각 메뉴의 실제 권한과 적용된 설정을 함께 표시합니다. 관리자의 메뉴 관리 권한은 묶음으로 회수되지 않으며, 현재 관리자 자신의 명시적 차단은 제한됩니다. V42 적용 시 기존에 사용자 지정 묶음이나 역할 전체 기본 묶음이 있던 계정에는 묶음 기준을 적용합니다. 묶음을 사용하지 않던 계정에는 기존 역할 기본 메뉴가 적용됩니다.
+
+기능 추가·제거 시 관련 코드와 화면·정적 리소스를 기능별 디렉터리에 두고, 메뉴 권한과 내비게이션, 다른 화면의 진입 링크, 권한에 따른 직접 URL 접근을 함께 확인합니다. 새 화면은 아빠니아 APANIA의 공통 레이아웃과 딥 네이비·라벤더 색상, 버튼 스타일을 사용합니다. AI 기능은 실제 지원하는 학습 활동과 함께 안내하고, 학생이 필요한 행동을 쉬운 문장으로 표시합니다. PC, 태블릿, 모바일에서 글자 줄바꿈, 터치 영역, 가로 넘침, 키보드 접근을 확인합니다. 새 서비스 테이블은 `tb_`로 시작하며, 이미 적용한 Flyway 마이그레이션을 수정하는 대신 새 버전을 추가합니다. 기존 운영 DB를 올릴 때 V39는 학습 테이블을 이름 변경하므로 배포 전에 DB를 백업하고, 구버전 서버를 종료한 뒤 새 버전을 기동합니다.
 - 같은 PC에서 [Ollama](https://docs.ollama.com/capabilities/structured-outputs)의 로컬 모델을 실행하고 앱을 시작하는 PowerShell에서 `EDU_LOCAL_AI_MODEL`에 설치된 모델명을 지정합니다. 기본 접속은 `127.0.0.1:11434`이며 `EDU_LOCAL_AI_PORT`로 포트를 바꿀 수 있습니다. 앱이 실행 중이면 설명, 예시, 확장 활동, 객관식 문항, 해설을 차례로 생성합니다. 첫 판본은 완료된 단원부터 열리고, 개정판은 모든 단원이 형식 검증을 통과하면 공개됩니다.
 - 프로젝트 폴더에 로컬 AI가 준비된 Windows PC에서는 `bootRun`이 `data/local-ai/model-name.txt`를 읽고 Ollama를 자동 시작합니다. 설치된 모델과 실행 파일은 `data/local-ai`에 저장됩니다.
 - 관리자는 **판본·AI 생성 관리**에서 출처를 확인한 교재 목록을 JSON 배열로 등록할 수 있습니다. 앱은 시작 15초 후와 이후 1분마다 `data/textbook-feed.json` 또는 `EDU_TEXTBOOK_FEED`에 지정한 파일을 확인합니다. 관리 화면의 **판본 목록 다시 확인**으로 바로 읽을 수 있습니다. 출판사에서 제공한 서지와 학습 범위를 파일에 반영해야 새 판본이 등록됩니다. 기존 `seriesKey`를 유지하고 `revision`을 올리면 새 판본이 생성됩니다. 개정판을 준비하는 동안 기존 판본과 풀이 기록을 계속 이용할 수 있습니다.
@@ -43,7 +45,26 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\run-local.ps1
 
 독립 MariaDB 데이터베이스와 전용 계정을 만든 뒤 `config/database.properties`의 `spring.datasource.url`, `spring.datasource.username`, `spring.datasource.password`에 설정합니다. 파일을 사용하지 않는 배포에서는 `EDU_DB_URL`, `EDU_DB_USER`, `EDU_DB_PASSWORD`로 주입할 수 있습니다. 초기 관리자에는 `EDU_BOOTSTRAP_LOGIN`, `EDU_BOOTSTRAP_PHONE`, `EDU_BOOTSTRAP_PASSWORD`를 한 번 설정합니다. `EDU_SECURITY_DATA_KEY`와 `EDU_SECURITY_LOOKUP_KEY`, 또는 `config/edu-security.properties`의 `edu.security.data-key`와 `edu.security.lookup-key`에는 서로 다른 Base64 32바이트 키를 사용합니다. DB를 백업할 때 해당 키를 보존하고 계정이 초기화되면 초기 관리자 설정을 제거합니다.
 
-운영 기본값은 HTTPS와 보안 세션 쿠키를 요구합니다. 내장 TLS를 사용하는 경우 `SERVER_SSL_ENABLED`, `SERVER_SSL_KEY_STORE`, `SERVER_SSL_KEY_STORE_PASSWORD`와 서비스 바인딩을 설정합니다. 패스키를 사용할 경우 `EDU_SECURITY_PASSKEY_ORIGIN`에 공개 HTTPS 오리진을 설정합니다. 문자 계정 복구는 `EDU_ALIGO_KEY`, `EDU_ALIGO_USER_ID`, `EDU_ALIGO_SENDER`를 넣었을 때 로그인 화면에 표시됩니다. 운영 환경의 TLS, MariaDB, 패스키와 문자 발송은 해당 환경에서 확인해야 합니다.
+운영 기본값은 HTTPS와 보안 세션 쿠키를 요구합니다. 내장 TLS를 사용하는 경우 `SERVER_SSL_ENABLED`, `SERVER_SSL_KEY_STORE`, `SERVER_SSL_KEY_STORE_PASSWORD`와 서비스 바인딩을 설정합니다. 문자 계정 복구는 `EDU_ALIGO_KEY`, `EDU_ALIGO_USER_ID`, `EDU_ALIGO_SENDER`를 넣었을 때 로그인 화면에 표시됩니다.
+
+### 홈 화면 추가와 패스키
+
+- 로그인 화면이나 계정 설정에서 **홈 화면에 추가**를 열면 설치 방법을 볼 수 있습니다. iPhone·iPad는 Safari 공유 메뉴에서, Android는 Chrome 메뉴에서 추가합니다. 홈 화면의 아빠니아 아이콘은 웹 앱을 실행합니다.
+- 패스키를 처음 등록할 때는 비밀번호로 로그인한 뒤 **계정 설정 → 지문·패스키 로그인 → 이 기기에 등록**을 선택합니다. 기기 인증을 완료하고 나면 로그인 화면에서 **지문·패스키 로그인**을 사용할 수 있습니다. 패스키 등록과 로그인은 같은 HTTPS 도메인에서 진행합니다. HTTP IP 주소에서는 패스키를 사용할 수 없습니다.
+- 운영 서버와 Caddy를 같은 PC에서 실행한다면 [Caddyfile](src/main/caddy/Caddyfile)의 도메인으로 접속하고, Spring 앱에 `caddy` 프로필을 적용합니다. 예시는 리포지터리에 들어 있는 도메인입니다. 다른 도메인을 사용하면 `APANIA_DOMAIN`과 `EDU_SECURITY_PASSKEY_ORIGIN`을 실제 주소에 맞추고, DNS와 HTTPS 인증서가 준비되어 있어야 합니다.
+
+```powershell
+# Spring 앱 실행 터미널
+$env:SPRING_PROFILES_ACTIVE = 'caddy'
+$env:EDU_SECURITY_PASSKEY_ORIGIN = 'https://my-edu.duckdns.org'
+& "$env:JAVA_HOME\bin\java.exe" -jar .\build\libs\edu-0.1.0.jar
+
+# Caddy 실행 터미널
+$env:APANIA_DOMAIN = 'my-edu.duckdns.org'
+caddy run --config .\src\main\caddy\Caddyfile --adapter caddyfile
+```
+
+기존 공개 도메인에 등록한 패스키는 해당 도메인에서 계속 사용할 수 있습니다. 공개 도메인을 바꾸면 새 주소에서 등록합니다. 내장 TLS로 직접 서비스할 경우에도 실제 공개 HTTPS 주소를 `EDU_SECURITY_PASSKEY_ORIGIN`에 넣습니다.
 
 ## 기능 범위
 

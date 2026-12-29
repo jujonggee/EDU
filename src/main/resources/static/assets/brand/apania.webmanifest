@@ -1,0 +1,14 @@
+{
+  "name": "아빠니아 APANIA",
+  "short_name": "아빠니아",
+  "lang": "ko",
+  "start_url": "../../",
+  "scope": "../../",
+  "display": "standalone",
+  "theme_color": "#17172e",
+  "background_color": "#f6f5fb",
+  "icons": [
+    { "src": "apania-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "apania-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

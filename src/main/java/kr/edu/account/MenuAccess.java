@@ -4,10 +4,10 @@ import java.security.Principal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.http.HttpStatus;
@@ -15,9 +15,46 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import kr.edu.common.Input;
 
 @Service
 public class MenuAccess {
+    private static final String MENU_KEYS = Arrays.stream(Menu.values())
+        .map(menu -> "SELECT '" + menu.name() + "' AS menu")
+        .collect(Collectors.joining(" UNION ALL "));
+    private static final String ACCESS_SQL = """
+        SELECT menu_keys.menu, account.role, account.enabled AS account_enabled,
+            COALESCE(setting.enabled, TRUE) AS globally_enabled, permission.allowed AS user_allowed,
+            personal.account_id IS NOT NULL AS personal_scope, role_scope.restricted AS role_scope,
+            CASE WHEN menu_keys.menu='MENUS' AND permission.allowed=FALSE THEN
+                account.id=(SELECT MIN(id) FROM tb_account WHERE role='ADMIN' AND enabled=TRUE)
+                AND NOT EXISTS (
+                    SELECT 1 FROM tb_account admin
+                    LEFT JOIN tb_account_menu admin_permission ON admin_permission.account_id=admin.id
+                        AND admin_permission.menu='MENUS'
+                    WHERE admin.role='ADMIN' AND admin.enabled=TRUE AND COALESCE(admin_permission.allowed, TRUE)
+                )
+            ELSE FALSE END AS recovery_admin,
+            EXISTS (
+                SELECT 1 FROM tb_permission_bundle bundle
+                JOIN tb_permission_bundle_menu grant_menu ON grant_menu.bundle_id=bundle.id
+                WHERE bundle.role=account.role AND grant_menu.menu=menu_keys.menu AND (
+                    (personal.account_id IS NOT NULL AND EXISTS (
+                        SELECT 1 FROM tb_account_permission_bundle assignment
+                        WHERE assignment.bundle_id=bundle.id AND assignment.account_id=account.id
+                    ))
+                    OR (personal.account_id IS NULL AND role_scope.restricted=TRUE AND bundle.default_for_role=TRUE)
+                )
+            ) AS bundle_grant
+        FROM tb_account account
+        CROSS JOIN (%s) menu_keys
+        LEFT JOIN tb_menu_setting setting ON setting.menu=menu_keys.menu
+        LEFT JOIN tb_account_menu permission ON permission.account_id=account.id AND permission.menu=menu_keys.menu
+        LEFT JOIN tb_account_bundle_scope personal ON personal.account_id=account.id
+        LEFT JOIN tb_role_bundle_scope role_scope ON role_scope.role=account.role
+        WHERE account.id=:account
+        """.formatted(MENU_KEYS);
+
     private final JdbcClient db;
     private final AccountService accounts;
 
@@ -92,6 +129,18 @@ public class MenuAccess {
 
     enum Direction { UP, DOWN }
 
+    enum Source {
+        ACCOUNT("계정 사용 중지"), ROLE_INELIGIBLE("역할에서 사용할 수 없음"), GLOBAL("전체 사용 중지"),
+        DIRECT("사용자별 설정"), ADMIN_RECOVERY("관리자 권한 보호"), PERSONAL("사용자 지정 묶음"),
+        ROLE_BUNDLE("역할 기본 묶음"), ROLE_DEFAULT("역할 기본 메뉴");
+
+        private final String label;
+        Source(String label) { this.label = label; }
+        public String label() { return label; }
+    }
+
+    record Decision(Menu menu, Boolean userAllowed, boolean allowed, Source source) { }
+
     List<Navigation> navigation() {
         return navigation(db.sql("SELECT menu_order FROM tb_menu_navigation WHERE id=1").query(String.class).single());
     }
@@ -129,41 +178,47 @@ public class MenuAccess {
             .param(order.stream().map(Navigation::name).collect(Collectors.joining(","))).update();
     }
 
-    boolean allows(long accountId, Account.Role role, Menu menu) {
-        return menu.eligible(role) && db.sql("""
-            SELECT COALESCE(s.enabled, TRUE)
-                AND (COALESCE(p.allowed, TRUE)
-                    OR EXISTS (SELECT 1 %s AND grant_menu.menu=:menu))
-            FROM tb_account a
-            LEFT JOIN tb_menu_setting s ON s.menu=:menu
-            LEFT JOIN tb_account_menu p ON p.account_id=a.id AND p.menu=:menu
-            WHERE a.id=:id
-            """.formatted(PermissionBundles.MENU_GRANTS)).param("menu", menu.name()).param("id", accountId)
-            .param("account", accountId).param("role", role.name())
-            .query(Boolean.class).optional().orElse(false);
+    boolean allows(long accountId, Menu menu) {
+        return decisions(accountId, menu).stream().anyMatch(Decision::allowed);
     }
 
     public void require(Principal principal, Menu menu) {
-        var account = accounts.get(AccountView.id(principal));
-        if (!allows(account.id(), account.role(), menu)) {
+        if (!allows(AccountView.id(principal), menu)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "이 메뉴를 사용할 권한이 없습니다.");
         }
     }
 
     Map<String, Boolean> visible(Account account) {
-        var global = globalSettings();
-        var permissions = permissions(account.id());
-        var bundleGrants = bundleGrants(account);
-        var visible = Arrays.stream(Menu.values()).collect(Collectors.toMap(Menu::name,
-            menu -> menu.eligible(account.role()) && global.getOrDefault(menu, true)
-                && (permissions.getOrDefault(menu, true) || bundleGrants.contains(menu))));
-        return visible;
+        return decisions(account.id(), null).stream().collect(Collectors.toMap(row -> row.menu().name(), Decision::allowed));
     }
 
-    Set<Menu> bundleGrants(Account account) {
-        return db.sql("SELECT DISTINCT grant_menu.menu " + PermissionBundles.MENU_GRANTS)
-            .param("account", account.id()).param("role", account.role().name())
-            .query((rs, row) -> Menu.valueOf(rs.getString("menu"))).set();
+    Map<Menu, Decision> decisions(long accountId) {
+        var byMenu = new EnumMap<Menu, Decision>(Menu.class);
+        decisions(accountId, null).forEach(decision -> byMenu.put(decision.menu(), decision));
+        return byMenu;
+    }
+
+    private List<Decision> decisions(long accountId, Menu requested) {
+        var statement = db.sql(ACCESS_SQL + (requested == null ? "" : " AND menu_keys.menu=:menu"))
+            .param("account", accountId);
+        if (requested != null) statement.param("menu", requested.name());
+        return statement.query((rs, row) -> {
+            var menu = Menu.valueOf(rs.getString("menu"));
+            var role = Account.Role.valueOf(rs.getString("role"));
+            Boolean userAllowed = rs.getObject("user_allowed", Boolean.class);
+            if (!rs.getBoolean("account_enabled")) return new Decision(menu, userAllowed, false, Source.ACCOUNT);
+            if (!menu.eligible(role)) return new Decision(menu, userAllowed, false, Source.ROLE_INELIGIBLE);
+            if (menu.canDisableGlobally() && !rs.getBoolean("globally_enabled")) {
+                return new Decision(menu, userAllowed, false, Source.GLOBAL);
+            }
+            if (rs.getBoolean("recovery_admin")) return new Decision(menu, userAllowed, true, Source.ADMIN_RECOVERY);
+            if (userAllowed != null) return new Decision(menu, userAllowed, userAllowed, Source.DIRECT);
+            if (menu == Menu.MENUS) return new Decision(menu, null, true, Source.ADMIN_RECOVERY);
+            boolean granted = rs.getBoolean("bundle_grant");
+            if (rs.getBoolean("personal_scope")) return new Decision(menu, null, granted, Source.PERSONAL);
+            if (rs.getBoolean("role_scope")) return new Decision(menu, null, granted, Source.ROLE_BUNDLE);
+            return new Decision(menu, null, true, Source.ROLE_DEFAULT);
+        }).list();
     }
 
     boolean inGroup(long accountId) {
@@ -186,20 +241,21 @@ public class MenuAccess {
             .list().stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
-    Map<Menu, Boolean> permissions(long accountId) {
-        return db.sql("SELECT menu, allowed FROM tb_account_menu WHERE account_id=?").param(accountId)
-            .query((rs, row) -> Map.entry(Menu.valueOf(rs.getString("menu")), rs.getBoolean("allowed")))
-            .list().stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-    }
-
     void setEnabled(Menu menu, boolean enabled) {
         db.sql("INSERT INTO tb_menu_setting(menu, enabled) VALUES(?,?) ON DUPLICATE KEY UPDATE enabled=VALUES(enabled)")
             .params(menu.name(), enabled).update();
     }
 
-    void setAllowed(Account account, Menu menu, boolean allowed) {
-        if (!menu.eligible(account.role())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "사용자의 역할에서 제공하는 메뉴를 선택해 주세요.");
+    @Transactional
+    public void setAllowed(long actorId, long userId, Menu menu, Boolean allowed) {
+        Account account = accounts.managedAccount(actorId, userId);
+        if (!allows(actorId, Menu.MENUS)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        Input.require(menu.eligible(account.role()), "사용자의 역할에서 제공하는 메뉴를 선택해 주세요.");
+        Input.require(menu != Menu.MENUS || actorId != userId || !Boolean.FALSE.equals(allowed),
+            "자신의 메뉴 관리 권한은 해제할 수 없습니다.");
+        if (allowed == null) {
+            db.sql("DELETE FROM tb_account_menu WHERE account_id=? AND menu=?").params(userId, menu.name()).update();
+            return;
         }
         db.sql("""
             INSERT INTO tb_account_menu(account_id, menu, allowed) VALUES(?,?,?)

@@ -148,6 +148,7 @@ public class AccountService implements UserDetailsService {
         if (roleChanged) {
             db.sql("DELETE FROM tb_guardian WHERE student_id=? OR guardian_id=?").params(id,id).update();
             db.sql("DELETE FROM tb_account_permission_bundle WHERE account_id=?").param(id).update();
+            db.sql("DELETE FROM tb_account_bundle_scope WHERE account_id=?").param(id).update();
         }
         boolean adminRemoved = roleChanged && account.role == Account.Role.ADMIN;
 
@@ -199,7 +200,7 @@ public class AccountService implements UserDetailsService {
         }
     }
 
-    private Account managedAccount(long actor, long id) {
+    Account managedAccount(long actor, long id) {
         // Lock both rows in ID order so two administrators cannot concurrently revoke each other's access.
         db.sql("SELECT id FROM tb_account WHERE id IN (?,?) ORDER BY id FOR UPDATE")
             .params(actor, id).query(Long.class).list();
