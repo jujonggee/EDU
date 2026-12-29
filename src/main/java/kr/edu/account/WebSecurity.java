@@ -137,10 +137,8 @@ class WebSecurity {
     }
 
     private static boolean restrictedDuringDelegation(String method, String path) {
-        if (path.matches("/(learn|tutor|reports|studio)(/.*)?")) return true;
         if (method.equals("GET") || method.equals("HEAD")) return false;
-        return path.startsWith("/admin/") || path.startsWith("/settings/") || path.startsWith("/login")
-            || path.equals("/register") || path.startsWith("/recover/");
+        return !method.equals("POST") || !(path.equals(DelegatedLogin.RETURN_PATH) || path.equals("/logout"));
     }
 
     private static boolean active(Object principal, Account account) {

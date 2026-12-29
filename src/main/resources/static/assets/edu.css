@@ -85,6 +85,7 @@ nav a { color: #d6e8dc; text-decoration: none; border-radius: 8px; padding: 9px 
 .page-heading, .section-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
 .page-heading { margin-bottom: 5px; }
 .delegated-login { display: flex; gap: 8px 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 8px 12px; margin-bottom: 14px; border: 1px solid #e7bd86; border-radius: 9px; background: #fff3df; color: var(--warning); }
+[data-account-preview] main form[method="post"] :is(button[type="submit"], button:not([type]), input[type="submit"]) { display: none; }
 .stack { display: grid; gap: 15px; min-width: 0; }
 .cols, .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; align-items: start; }
 .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; }

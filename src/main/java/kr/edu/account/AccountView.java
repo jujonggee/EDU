@@ -20,10 +20,7 @@ public class AccountView {
         model.addAttribute("delegatedLogin", DelegatedLogin.delegation(principal) != null);
         var access = menus.visible(account);
         model.addAttribute("menuAccess", access);
-        var navigation = menus.navigation(access);
-        model.addAttribute("navigationMenus", DelegatedLogin.delegation(principal) == null ? navigation
-            : navigation.stream().filter(item -> !java.util.Set.of("learn", "textbooks", "reading", "tutor",
-                "reports", "studio").contains(item.section())).toList());
+        model.addAttribute("navigationMenus", menus.navigation(access));
         model.addAttribute("canManageGroups", account.role.managesGroups());
         model.addAttribute("displayName", accounts.name(account));
         return account;

@@ -90,10 +90,6 @@ class AccountController {
 
     @GetMapping("/")
     String home(Principal principal, Model model) {
-        if (DelegatedLogin.delegation(principal) != null) {
-            ui.populate(model, principal);
-            return "account/no-menus";
-        }
         String target = menus.home(accounts.get(id(principal)));
         if (!target.equals("/")) {
             return "redirect:" + target;

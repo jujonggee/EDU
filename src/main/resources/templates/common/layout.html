@@ -17,7 +17,8 @@
 </head>
 <body th:classappend="${role == null ? 'public-page' : 'workspace'}"
       th:attr="data-school=${grade == null ? null : grade.number() <= 6 ? 'elementary' : grade.number() <= 9 ? 'middle' : 'high'},
-               data-grade=${grade == null ? null : grade.number()},data-screen=${section}">
+               data-grade=${grade == null ? null : grade.number()},data-screen=${section},
+               data-account-preview=${delegatedLogin == true ? 'true' : null}">
     <a class="skip" href="#main">본문으로 이동</a>
     <aside class="sidebar" th:if="${role != null}">
         <a class="brand" th:href="@{/}"><span class="brand-mark" aria-hidden="true">배움</span> edu</a>
@@ -49,7 +50,7 @@
         </header>
         <div class="page">
             <div th:if="${delegatedLogin == true}" class="delegated-login">
-                <strong th:text="|${displayName} 계정으로 대리 접속 중|">대리 접속 중</strong>
+                <strong th:text="|${displayName} 계정 미리보기 · 조회 전용|">계정 미리보기 · 조회 전용</strong>
                 <form method="post" th:action="@{/account/delegation/return}"><button type="submit">관리자로 돌아가기</button></form>
             </div>
             <p th:if="${feedback}" class="flash" role="status" th:text="${feedback}"></p>
