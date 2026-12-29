@@ -4,17 +4,15 @@
 
 ## 로컬 실행
 
-Windows PowerShell과 BellSoft Liberica OpenJDK 17이 필요합니다. 로컬 실행 스크립트가 H2 데이터베이스를 사용하는 `local` 프로필을 설정합니다. 첫 빌드에서 Gradle Wrapper가 의존성을 가져옵니다.
+Windows PowerShell, BellSoft Liberica OpenJDK 17, MariaDB가 필요합니다. 먼저 EDU용 데이터베이스를 만들고 연결 정보와 보안 키를 아래 배포 설정에 따라 추가합니다.
 
 ```powershell
-Set-Location C:\workspace5\edu
+Set-Location D:\dev\workspace4\EDU
 $env:JAVA_HOME = 'C:\Program Files\BellSoft\LibericaJDK-17'
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\run-local.ps1 -Initialize
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\run-local.ps1
 ```
 
-관리자 ID, 연락처, 12~128자 비밀번호를 입력한 뒤 브라우저에서 http://127.0.0.1:8093/login 을 엽니다. H2로 다시 실행할 때는 같은 명령에서 `-Initialize`를 뺍니다. 로컬 데이터는 `data`에 저장됩니다. 연락처 암호화 키와 계정 검색 키는 Windows 현재 사용자로 보호되므로 같은 계정으로 실행합니다. 로컬 DB를 보관할 때 키 파일도 함께 보존하세요.
-
-`config/database.properties`에 MariaDB 연결 설정이 있으면 별도 프로필을 지정하지 않은 `.\gradlew.bat bootRun`은 해당 DB를 사용합니다. 새 MariaDB에 첫 관리자를 등록하려면 위 명령에 `-Database`를 추가해 `-Database -Initialize`로 실행합니다. 개발용 MariaDB 실행은 127.0.0.1에 바인딩됩니다.
+새 데이터베이스에 첫 관리자를 등록할 때는 실행 명령에 `-Initialize`를 추가하고 관리자 ID와 연락처, 비밀번호를 입력합니다. 앱이 시작되면 http://127.0.0.1:8093/login 에서 로그인할 수 있습니다. `.\gradlew.bat bootRun`으로 실행해도 로컬 MariaDB 연결 설정을 사용합니다.
 
 ## 사용 흐름
 

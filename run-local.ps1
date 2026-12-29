@@ -1,31 +1,21 @@
-param([switch]$Initialize, [switch]$Database)
+param([switch]$Initialize)
 
 $ErrorActionPreference = 'Stop'
 if (-not $env:JAVA_HOME) {
     throw 'JAVA_HOME must point to a Java 17 JDK.'
 }
 
-$variables = @('SPRING_PROFILES_ACTIVE', 'EDU_SECURITY_DATA_KEY', 'EDU_SECURITY_LOOKUP_KEY',
+$variables = @('SPRING_PROFILES_ACTIVE',
     'EDU_BOOTSTRAP_LOGIN', 'EDU_BOOTSTRAP_PHONE', 'EDU_BOOTSTRAP_PASSWORD')
 $previous = @{}
 foreach ($name in $variables) { $previous[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
 
 Push-Location -LiteralPath $PSScriptRoot
 try {
-    if ($Database) {
-        if (-not (Test-Path -LiteralPath '.\config\database.properties' -PathType Leaf)) {
-            throw 'Database mode requires config\database.properties.'
-        }
-        $env:SPRING_PROFILES_ACTIVE = 'database-local'
-    } else {
-        if (-not $Initialize -and -not (Test-Path -LiteralPath '.\data\edu.mv.db')) {
-            throw 'Run .\run-local.ps1 -Initialize to set up the first administrator.'
-        }
-        $dataKey, $lookupKey = & .\config\local-keys.ps1
-        $env:SPRING_PROFILES_ACTIVE = 'local'
-        $env:EDU_SECURITY_DATA_KEY = $dataKey
-        $env:EDU_SECURITY_LOOKUP_KEY = $lookupKey
+    if (-not (Test-Path -LiteralPath '.\config\database.properties' -PathType Leaf)) {
+        throw 'Create config/database.properties with the MariaDB connection settings.'
     }
+    $env:SPRING_PROFILES_ACTIVE = 'database-local'
     if ($Initialize) {
         $env:EDU_BOOTSTRAP_LOGIN = Read-Host 'Administrator ID (4-40 characters)'
         $env:EDU_BOOTSTRAP_PHONE = Read-Host 'Administrator phone'

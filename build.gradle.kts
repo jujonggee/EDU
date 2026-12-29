@@ -1,5 +1,3 @@
-import java.io.ByteArrayOutputStream
-
 plugins {
     java
     id("org.springframework.boot") version "3.5.14"
@@ -28,8 +26,6 @@ dependencies {
     implementation("org.flywaydb:flyway-core")
     runtimeOnly("org.flywaydb:flyway-mysql")
     runtimeOnly("org.mariadb.jdbc:mariadb-java-client")
-    developmentOnly("com.h2database:h2")
-    testRuntimeOnly("com.h2database:h2")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
@@ -40,7 +36,6 @@ tasks.test { useJUnitPlatform() }
 val windowsPowerShell = providers.environmentVariable("SystemRoot").map {
     "$it/System32/WindowsPowerShell/v1.0/powershell.exe"
 }
-val localKeysScript = layout.projectDirectory.file("config/local-keys.ps1")
 val databaseConfig = layout.projectDirectory.file("config/database.properties")
 val localAiModel = layout.projectDirectory.file("data/local-ai/model-name.txt")
 val startLocalAi = layout.projectDirectory.file("config/start-local-ai.ps1")
@@ -68,31 +63,9 @@ tasks.bootRun {
         val explicitProperty = Regex("^(--|-D)?(spring\\.|EDU_DB_URL)")
         val configured = explicitSpringSettings.any { !environment[it]?.toString().isNullOrBlank() } ||
             (args.orEmpty() + jvmArgs.orEmpty() + systemProperties.keys).any { explicitProperty.containsMatchIn(it) }
-        if (configured) return@doFirst
-        if (databaseConfig.asFile.isFile) {
+        if (!configured && databaseConfig.asFile.isFile) {
             environment("SPRING_PROFILES_ACTIVE", "database-local")
-            return@doFirst
         }
-        if (!windowsPowerShell.isPresent) return@doFirst
-
-        val keyNames = listOf("EDU_SECURITY_DATA_KEY", "EDU_SECURITY_LOOKUP_KEY")
-        val supplied = keyNames.count { !environment[it]?.toString().isNullOrBlank() }
-        if (supplied == 0) {
-            val output = ByteArrayOutputStream()
-            execOperations.exec {
-                commandLine(windowsPowerShell.get(), "-NoProfile", "-NonInteractive",
-                    "-ExecutionPolicy", "RemoteSigned", "-File", localKeysScript.asFile.absolutePath)
-                standardOutput = output
-            }
-            val keys = output.toString(Charsets.US_ASCII).lineSequence().filter { it.isNotBlank() }.toList()
-            if (keys.size != keyNames.size || keys.any { !it.matches(Regex("[A-Za-z0-9+/]{43}=")) }) {
-                throw GradleException("Unable to load the two local database keys.")
-            }
-            environment(keyNames.zip(keys).toMap())
-        } else if (supplied != keyNames.size) {
-            throw GradleException("Set both EDU_SECURITY_DATA_KEY and EDU_SECURITY_LOOKUP_KEY, or leave both unset.")
-        }
-        environment("SPRING_PROFILES_ACTIVE", "local")
     }
 }
 
