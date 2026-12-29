@@ -12,7 +12,17 @@ $env:JAVA_HOME = 'C:\Program Files\BellSoft\LibericaJDK-17'
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\run-local.ps1
 ```
 
-새 데이터베이스에 첫 관리자를 등록할 때는 실행 명령에 `-Initialize`를 추가하고 관리자 ID와 연락처, 비밀번호를 입력합니다. 앱이 시작되면 http://127.0.0.1:8093/login 에서 로그인할 수 있습니다. `.\gradlew.bat bootRun`으로 실행해도 로컬 MariaDB 연결 설정을 사용합니다.
+새 데이터베이스에 첫 관리자를 등록할 때는 실행 명령에 `-Initialize`를 추가하고 관리자 ID와 연락처, 비밀번호를 입력합니다. 앱이 시작되면 http://127.0.0.1:18093/login 에서 로그인할 수 있습니다. `.\gradlew.bat bootRun`으로 실행해도 로컬 MariaDB 연결 설정을 사용합니다. 기본 포트는 로컬 개발이 18093, Caddy를 통한 공개 서비스가 8093입니다.
+
+## 공개 사이트에 배포
+
+이 PC에서는 `data/deploy/my-edu.enabled`가 있을 때 Gradle `build`가 성공하면 실행 JAR을 `data/deploy`에 복사하고 `https://my-edu.duckdns.org`에 적용합니다. IntelliJ의 Gradle 창에서 **Tasks → build → build**를 실행하거나 다음 명령을 사용합니다.
+
+```powershell
+.\gradlew.bat build
+```
+
+배포할 때 공개 서버가 재시작됩니다. 이미 같은 JAR을 제공 중이면 재시작하지 않습니다. 로컬 개발은 Gradle `bootRun`으로 실행합니다.
 
 ## 사용 흐름
 

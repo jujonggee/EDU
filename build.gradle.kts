@@ -69,6 +69,24 @@ tasks.bootRun {
     }
 }
 
+val deploymentEnabled = layout.projectDirectory.file("data/deploy/my-edu.enabled")
+val deploymentScript = layout.projectDirectory.file("config/deploy-edu.ps1")
+val deploymentJar = tasks.bootJar.flatMap { it.archiveFile }
+val deploymentJava = javaToolchains.launcherFor(java.toolchain)
+
+tasks.build {
+    doLast {
+        if (deploymentEnabled.asFile.isFile) {
+            execOperations.exec {
+                commandLine(windowsPowerShell.get(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy",
+                    "RemoteSigned", "-File", deploymentScript.asFile.absolutePath,
+                    "-JarPath", deploymentJar.get().asFile.absolutePath,
+                    "-JavaPath", deploymentJava.get().executablePath.asFile.absolutePath)
+            }
+        }
+    }
+}
+
 abstract class LocalBootRun @javax.inject.Inject constructor(
     val execOperations: org.gradle.process.ExecOperations
 )
