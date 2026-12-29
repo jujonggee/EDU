@@ -16,8 +16,10 @@ class ReadingShelf {
                 String focus, List<String> paragraphs, String extension, List<StudyCatalog.Question> questions) {
         public String unitId() { return "shelf-" + grade; }
     }
+    record Recommendation(int grade, String title, String author, String genre, String language, String source) {}
 
     private final Map<String, Book> books;
+    private final Map<Integer, List<Recommendation>> pool;
 
     ReadingShelf(ObjectMapper json) throws IOException {
         try (var stream = new ClassPathResource("learning/reading-shelf.json").getInputStream()) {
@@ -29,9 +31,27 @@ class ReadingShelf {
             }
             books = entries.stream().collect(Collectors.toUnmodifiableMap(Book::unitId, Function.identity()));
         }
+        try (var stream = new ClassPathResource("learning/reading-pool.json").getInputStream()) {
+            List<Recommendation> entries = json.readValue(stream, new TypeReference<>() {});
+            if (entries.stream().anyMatch(item -> item.grade() < 1 || item.grade() > 12
+                    || item.title().isBlank() || item.author().isBlank() || item.genre().isBlank()
+                    || !List.of("한국어", "영어").contains(item.language())
+                    || !item.source().matches("https://(?:www\\.gutenberg\\.org/ebooks/[0-9]+|ko\\.wikisource\\.org/wiki/[^\\s]+)"))) {
+                throw new IllegalStateException("Invalid reading recommendation");
+            }
+            pool = entries.stream().collect(Collectors.groupingBy(Recommendation::grade,
+                Collectors.collectingAndThen(Collectors.toList(), List::copyOf)));
+            for (int grade = 1; grade <= 12; grade++) {
+                var items = recommendations(grade);
+                if (items.size() < 30 || items.stream().map(Recommendation::source).distinct().count() != items.size()) {
+                    throw new IllegalStateException("Incomplete or duplicated reading recommendations for grade " + grade);
+                }
+            }
+        }
     }
 
     Book grade(int grade) { return books.get("shelf-" + grade); }
+    List<Recommendation> recommendations(int grade) { return pool.getOrDefault(grade, List.of()); }
 
     Book byUnit(String id) { return books.get(id); }
 
