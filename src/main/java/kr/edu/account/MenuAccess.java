@@ -133,13 +133,13 @@ public class MenuAccess {
         return menu.eligible(role) && db.sql("""
             SELECT COALESCE(s.enabled, TRUE)
                 AND (COALESCE(p.allowed, TRUE)
-                    OR (a.role='OWNER' AND EXISTS (SELECT 1 %s AND grant_menu.menu=:menu)))
+                    OR EXISTS (SELECT 1 %s AND grant_menu.menu=:menu))
             FROM tb_account a
             LEFT JOIN tb_menu_setting s ON s.menu=:menu
             LEFT JOIN tb_account_menu p ON p.account_id=a.id AND p.menu=:menu
             WHERE a.id=:id
             """.formatted(PermissionBundles.MENU_GRANTS)).param("menu", menu.name()).param("id", accountId)
-            .param("account", accountId)
+            .param("account", accountId).param("role", role.name())
             .query(Boolean.class).optional().orElse(false);
     }
 
@@ -161,9 +161,9 @@ public class MenuAccess {
     }
 
     Set<Menu> bundleGrants(Account account) {
-        if (account.role() != Account.Role.OWNER) return Set.of();
         return db.sql("SELECT DISTINCT grant_menu.menu " + PermissionBundles.MENU_GRANTS)
-            .param("account", account.id()).query((rs, row) -> Menu.valueOf(rs.getString("menu"))).set();
+            .param("account", account.id()).param("role", account.role().name())
+            .query((rs, row) -> Menu.valueOf(rs.getString("menu"))).set();
     }
 
     boolean inGroup(long accountId) {

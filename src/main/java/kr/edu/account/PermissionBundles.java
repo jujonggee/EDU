@@ -3,6 +3,7 @@ package kr.edu.account;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
+import kr.edu.account.Account.Role;
 import kr.edu.account.MenuAccess.Menu;
 import kr.edu.common.Input;
 import kr.edu.common.Records;
@@ -14,13 +15,16 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 class PermissionBundles {
     static final String MENU_GRANTS = """
-        FROM tb_account_permission_bundle assignment JOIN tb_permission_bundle_menu grant_menu
-            ON grant_menu.bundle_id=assignment.bundle_id
-        WHERE assignment.account_id=:account
+        FROM tb_permission_bundle bundle JOIN tb_permission_bundle_menu grant_menu ON grant_menu.bundle_id=bundle.id
+        WHERE bundle.role=:role AND (bundle.default_for_role=TRUE OR EXISTS (
+            SELECT 1 FROM tb_account_permission_bundle assignment
+            WHERE assignment.bundle_id=bundle.id AND assignment.account_id=:account
+        ))
         """;
 
-    record Bundle(long id, String name) { }
-    record Editor(Long id, String name, Set<Menu> menus) { }
+    record Bundle(long id, String name, boolean defaultForRole) { }
+    record Editor(Long id, Role role, String name, boolean defaultForRole, Set<Menu> menus) { }
+    private record Definition(Role role, String name, boolean defaultForRole) { }
 
     private final JdbcClient db;
     private final Records records;
@@ -30,22 +34,24 @@ class PermissionBundles {
         this.records = records;
     }
 
-    List<Bundle> all() {
-        return db.sql("SELECT id, name FROM tb_permission_bundle ORDER BY name,id")
-            .query((rs, row) -> new Bundle(rs.getLong("id"), rs.getString("name"))).list();
+    List<Bundle> forRole(Role role) {
+        return db.sql("SELECT id,name,default_for_role FROM tb_permission_bundle WHERE role=? ORDER BY name,id")
+            .param(role.name()).query((rs, row) -> new Bundle(rs.getLong("id"), rs.getString("name"),
+                rs.getBoolean("default_for_role"))).list();
     }
 
-    List<Menu> availableMenus() {
-        return Arrays.stream(Menu.values()).filter(menu -> menu.eligible(Account.Role.OWNER)).toList();
+    List<Menu> availableMenus(Role role) {
+        return Arrays.stream(Menu.values()).filter(menu -> menu.eligible(role)).toList();
     }
 
-    Editor editor(Long id) {
-        if (id == null) return new Editor(null, "", Set.of());
-        String name = db.sql("SELECT name FROM tb_permission_bundle WHERE id=?").param(id).query(String.class)
-            .optional().orElseThrow(Input::missing);
+    Editor editor(Long id, Role role) {
+        if (id == null) return new Editor(null, role, "", false, Set.of());
+        var bundle = db.sql("SELECT role,name,default_for_role FROM tb_permission_bundle WHERE id=?").param(id)
+            .query((rs, row) -> new Definition(Role.valueOf(rs.getString("role")), rs.getString("name"),
+                rs.getBoolean("default_for_role"))).optional().orElseThrow(Input::missing);
         Set<Menu> menus = db.sql("SELECT menu FROM tb_permission_bundle_menu WHERE bundle_id=?")
             .param(id).query((rs, row) -> Menu.valueOf(rs.getString("menu"))).set();
-        return new Editor(id, name, menus);
+        return new Editor(id, bundle.role(), bundle.name(), bundle.defaultForRole(), menus);
     }
 
     Set<Long> assigned(long user) {
@@ -53,19 +59,23 @@ class PermissionBundles {
     }
 
     @Transactional
-    public long save(Long id, String name, Set<Menu> menus) {
+    public long save(Long id, Role role, String name, boolean defaultForRole, Set<Menu> menus) {
         String label = Input.bounded(name.strip(), 80);
         Input.require(!label.isBlank(), "권한 묶음 이름을 입력해 주세요.");
-        Input.require(!menus.isEmpty(), "메뉴 또는 지도 조회 대상 교사을 하나 이상 선택해 주세요.");
-        Input.require(availableMenus().containsAll(menus), "교사에게 부여할 수 있는 메뉴를 선택해 주세요.");
+        Input.require(!menus.isEmpty(), "메뉴를 하나 이상 선택해 주세요.");
+        Input.require(availableMenus(role).containsAll(menus), "선택한 역할에서 제공하는 메뉴를 선택해 주세요.");
         long bundle;
         try {
             if (id == null) {
-                bundle = records.insert("INSERT INTO tb_permission_bundle(name) VALUES(?)", label);
+                bundle = records.insert("INSERT INTO tb_permission_bundle(name,role,default_for_role) VALUES(?,?,?)",
+                    label, role.name(), defaultForRole);
             } else {
-                bundle = db.sql("SELECT id FROM tb_permission_bundle WHERE id=? FOR UPDATE").param(id).query(Long.class)
+                String storedRole = db.sql("SELECT role FROM tb_permission_bundle WHERE id=? FOR UPDATE").param(id).query(String.class)
                     .optional().orElseThrow(Input::missing);
-                db.sql("UPDATE tb_permission_bundle SET name=? WHERE id=?").params(label, bundle).update();
+                Input.require(storedRole.equals(role.name()), "저장된 권한 묶음의 역할을 확인해 주세요.");
+                bundle = id;
+                db.sql("UPDATE tb_permission_bundle SET name=?,default_for_role=? WHERE id=?")
+                    .params(label, defaultForRole, bundle).update();
                 db.sql("DELETE FROM tb_permission_bundle_menu WHERE bundle_id=?").param(bundle).update();
             }
         } catch (DuplicateKeyException e) {
@@ -81,11 +91,10 @@ class PermissionBundles {
     public void assign(long user, Set<Long> bundles) {
         String role = db.sql("SELECT role FROM tb_account WHERE id=? FOR UPDATE").param(user).query(String.class)
             .optional().orElseThrow(Input::missing);
-        Input.require(Account.Role.OWNER.name().equals(role), "권한 묶음은 교사 계정에만 부여할 수 있습니다.");
         if (!bundles.isEmpty()) {
-            long valid = db.sql("SELECT COUNT(*) FROM tb_permission_bundle WHERE id IN (:bundles)")
-                .param("bundles", bundles).query(Long.class).single();
-            Input.require(valid == bundles.size(), "등록된 권한 묶음을 선택해 주세요.");
+            long valid = db.sql("SELECT COUNT(*) FROM tb_permission_bundle WHERE role=:role AND id IN (:bundles)")
+                .param("role", role).param("bundles", bundles).query(Long.class).single();
+            Input.require(valid == bundles.size(), "사용자의 역할에 맞는 권한 묶음을 선택해 주세요.");
         }
         db.sql("DELETE FROM tb_account_permission_bundle WHERE account_id=?").param(user).update();
         for (long bundle : bundles) {

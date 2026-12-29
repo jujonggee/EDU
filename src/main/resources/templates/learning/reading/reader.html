@@ -20,19 +20,19 @@
     </article>
     <nav class="reader-pagination" aria-label="책 페이지">
         <a class="button" th:if="${pageNumber > 1}" rel="prev"
-           th:href="@{/learn/reading/books/{id}(id=${edition.id()},page=${pageNumber - 1})}">← 이전 쪽</a>
+           th:href="@{/learn/reading/books/{id}(id=${edition.id()},grade=${grade.number()},page=${pageNumber - 1})}">← 이전 쪽</a>
         <details>
             <summary>목차</summary>
             <ol>
                 <li th:each="chapter, row : ${edition.pages()}">
-                    <a th:href="@{/learn/reading/books/{id}(id=${edition.id()},page=${row.count})}"
+                    <a th:href="@{/learn/reading/books/{id}(id=${edition.id()},grade=${grade.number()},page=${row.count})}"
                        th:attr="aria-current=${row.count == pageNumber ? 'page' : null}"
                        th:text="${chapter.heading()}"></a>
                 </li>
             </ol>
         </details>
         <a class="button primary" th:if="${pageNumber < edition.pages().size()}" rel="next"
-           th:href="@{/learn/reading/books/{id}(id=${edition.id()},page=${pageNumber + 1})}">다음 쪽 →</a>
+           th:href="@{/learn/reading/books/{id}(id=${edition.id()},grade=${grade.number()},page=${pageNumber + 1})}">다음 쪽 →</a>
         <a class="button primary" th:if="${pageNumber == edition.pages().size()}"
            th:href="@{/learn/reading(grade=${grade.number()})}">끝 · 책장으로</a>
     </nav>

@@ -56,11 +56,13 @@ class ReadingShelfController {
 
     @GetMapping("/learn/reading/books/{id}")
     String read(@PathVariable String id, @RequestParam(defaultValue = "1") int page,
+                @RequestParam(required = false) Integer grade,
                 Principal principal, Model model) {
         var edition = library.edition(id);
-        if (page < 1 || page > edition.pages().size()) throw Input.missing();
+        int selectedGrade = grade == null ? edition.grade() : grade;
+        if (!edition.includes(selectedGrade) || page < 1 || page > edition.pages().size()) throw Input.missing();
         view.populate(model, principal);
-        model.addAttribute("grade", catalog.grade(edition.grade()));
+        model.addAttribute("grade", catalog.grade(selectedGrade));
         model.addAttribute("edition", edition);
         model.addAttribute("pageNumber", page);
         model.addAttribute("readingPage", edition.pages().get(page - 1));

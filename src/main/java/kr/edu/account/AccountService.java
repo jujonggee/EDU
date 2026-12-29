@@ -145,7 +145,10 @@ public class AccountService implements UserDetailsService {
         boolean loginChanged = !account.loginKey.equals(loginKey);
         boolean phoneChanged = !account.phoneKey.equals(phoneKey);
         boolean roleChanged = account.role != role;
-        if (roleChanged) db.sql("DELETE FROM tb_guardian WHERE student_id=? OR guardian_id=?").params(id,id).update();
+        if (roleChanged) {
+            db.sql("DELETE FROM tb_guardian WHERE student_id=? OR guardian_id=?").params(id,id).update();
+            db.sql("DELETE FROM tb_account_permission_bundle WHERE account_id=?").param(id).update();
+        }
         boolean adminRemoved = roleChanged && account.role == Account.Role.ADMIN;
 
         if (loginChanged) {

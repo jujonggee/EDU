@@ -185,6 +185,9 @@ input[readonly], select:disabled { background: var(--canvas); color: var(--muted
 fieldset { min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 11px 14px 14px; }
 legend { padding: 0 5px; font-weight: 650; }
 .check-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(122px, 1fr)); gap: 7px; }
+.menu-settings .check-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+.menu-settings .check { min-height: 44px; overflow-wrap: anywhere; }
+.menu-settings .study-tabs { gap: 6px; }
 .check { display: flex; align-items: center; gap: 7px; }
 .check input { width: auto; min-height: auto; accent-color: var(--green); }
 .align-end { align-self: end; justify-self: start; }
@@ -536,6 +539,8 @@ pre { background: var(--canvas); padding: 10px; border-radius: 8px; max-height: 
     .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 450px) {
+    .menu-settings .table-wrap table :is(th, td) { padding-inline: 5px; }
+    .menu-settings .table-wrap button { padding-inline: 8px; }
     .list-search { grid-template-columns: minmax(0, 1fr); }
     .form-grid, .form-grid.two { grid-template-columns: minmax(0, 1fr); }
     .dashboard-heading { gap: 6px; padding-inline: 10px; }

@@ -1,7 +1,13 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: shell('메뉴 관리','menus',~{::main})}">
-<body><main id="main" class="stack">
+<body><main id="main" class="stack menu-settings">
     <header class="page-heading"><h1>메뉴 관리</h1></header>
+    <nav class="study-tabs" aria-label="메뉴 관리 항목">
+        <a href="#permission-bundles">역할별 권한 묶음</a>
+        <a href="#user-menus">사용자별 권한</a>
+        <a href="#menu-settings">전체 사용 설정</a>
+        <a href="#menu-order">메뉴 순서</a>
+    </nav>
     <section class="panel stack" id="menu-order">
         <h2>전체 메뉴 순서</h2>
         <div class="table-wrap"><table>
@@ -17,7 +23,7 @@
             </tr></tbody>
         </table></div>
     </section>
-    <section class="panel stack">
+    <section class="panel stack" id="menu-settings">
         <h2>전체 메뉴 사용 설정</h2>
         <p class="muted">전체 사용 중지는 사용자별 권한보다 우선합니다. 메뉴 관리는 잠금 방지를 위해 사용자별로만 제한할 수 있습니다.</p>
         <div class="table-wrap"><table>
@@ -34,8 +40,18 @@
         </table></div>
     </section>
     <section class="panel stack" id="permission-bundles">
-        <h2>교사 권한 묶음</h2>
+        <h2>역할별 권한 묶음</h2>
         <form class="filter" method="get" th:action="@{/admin/menus} + '#permission-bundles'">
+            <label>역할
+                <select name="role">
+                    <option th:each="role : ${roles}" th:value="${role.name()}"
+                            th:selected="${role == bundleEditor.role()}" th:text="${role.label()}"></option>
+                </select>
+            </label>
+            <button type="submit">역할 선택</button>
+        </form>
+        <form class="filter" method="get" th:action="@{/admin/menus} + '#permission-bundles'">
+            <input type="hidden" name="role" th:value="${bundleEditor.role().name()}">
             <label>편집할 묶음
                 <select name="bundle">
                     <option value="">새 묶음</option>
@@ -47,6 +63,7 @@
         </form>
         <form class="stack" method="post" th:action="@{/admin/menus/permission-bundles}">
             <input th:if="${bundleEditor.id() != null}" type="hidden" name="id" th:value="${bundleEditor.id()}">
+            <input type="hidden" name="role" th:value="${bundleEditor.role().name()}">
             <label>묶음 이름<input name="name" required maxlength="80" th:value="${bundleEditor.name()}"></label>
             <fieldset>
                 <legend>메뉴 권한</legend>
@@ -57,6 +74,11 @@
                     </label>
                 </div>
             </fieldset>
+            <label class="check"><input type="checkbox" name="defaultForRole" value="true"
+                                        th:checked="${bundleEditor.defaultForRole()}">
+                <span th:text="|${bundleEditor.role().label()} 역할 전체에 기본 적용|"></span>
+            </label>
+            <p class="muted">기본 적용은 현재 계정과 새 계정에 적용됩니다. 묶음이 부여한 권한은 개별 설정이 차단이어도 허용됩니다. 전체 사용 중지된 메뉴는 계속 차단됩니다.</p>
             <div class="actions"><button type="submit" class="primary">묶음 저장</button></div>
         </form>
     </section>
@@ -66,20 +88,28 @@
             <label>사용자
                 <select name="user" required>
                     <option value="">사용자를 선택하세요</option>
-                    <option th:each="option : ${users}" th:value="${option.id}" th:selected="${option.id == selectedUser}"
-                            th:text="|${option.name} (${option.login}, ${option.role().label()})|"></option>
+                    <optgroup th:each="role : ${roles}" th:label="${role.label()}">
+                        <option th:each="option : ${users}" th:if="${option.role() == role}"
+                                th:value="${option.id}" th:selected="${option.id == selectedUser}"
+                                th:text="|${option.name} (${option.login})|"></option>
+                    </optgroup>
                 </select>
             </label>
             <button type="submit">권한 조회</button>
         </form>
-        <form th:if="${canAssignBundles == true and !#lists.isEmpty(permissionBundles)}"
+        <p th:if="${selectedUser != null and #lists.isEmpty(userBundles)}" class="muted">
+            <a th:href="@{/admin/menus(role=${userRole.name()},user=${selectedUser})} + '#permission-bundles'"
+               th:text="|${userRole.label()} 역할 권한 묶음 만들기|"></a>
+        </p>
+        <form th:if="${selectedUser != null and !#lists.isEmpty(userBundles)}"
               class="stack" method="post" th:action="@{/admin/menus/users/{user}/bundles(user=${selectedUser})}">
             <fieldset>
                 <legend>부여할 권한 묶음</legend>
                 <div class="check-grid">
-                    <label class="check" th:each="bundle : ${permissionBundles}">
+                    <label class="check" th:each="bundle : ${userBundles}">
                         <input type="checkbox" name="bundle" th:value="${bundle.id()}"
-                               th:checked="${assignedBundles.contains(bundle.id())}"><span th:text="${bundle.name()}"></span>
+                               th:checked="${assignedBundles.contains(bundle.id())}"><span
+                                th:text="${bundle.name() + (bundle.defaultForRole() ? ' · 역할 기본 적용' : '')}"></span>
                     </label>
                 </div>
             </fieldset>
@@ -90,7 +120,7 @@
             <tbody><tr th:each="row : ${userMenus}">
                 <th scope="row" th:text="${row.menu.label()}"></th>
                 <td>
-                    <span th:text="${row.allowed ? '허용' : '차단'}"></span>
+                    <span th:text="${row.enabled and row.allowed ? '허용' : '차단'}"></span>
                     <small th:unless="${row.enabled}" class="muted">(전체 사용 중지)</small>
                 </td>
                 <td><span th:if="${row.locked}" class="muted">현재 관리자 권한 보호</span>

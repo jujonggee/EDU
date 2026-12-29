@@ -1,0 +1,2 @@
+ALTER TABLE tb_permission_bundle ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'OWNER';
+ALTER TABLE tb_permission_bundle ADD COLUMN default_for_role BOOLEAN NOT NULL DEFAULT FALSE;

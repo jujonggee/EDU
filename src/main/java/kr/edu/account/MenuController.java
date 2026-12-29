@@ -2,8 +2,10 @@ package kr.edu.account;
 
 import java.security.Principal;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import kr.edu.account.Account.Role;
 import kr.edu.account.MenuAccess.Menu;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -32,7 +34,8 @@ class MenuController {
 
     @GetMapping("/admin/menus")
     String manage(Principal principal, @RequestParam(required = false) Long user,
-                  @RequestParam(required = false) Long bundle, Model model) {
+                  @RequestParam(required = false) Long bundle,
+                  @RequestParam(defaultValue = "TENANT") Role role, Model model) {
         long actorId = ui.populate(model, principal).id();
         var global = menus.globalSettings();
         model.addAttribute("navigationOrder", menus.navigation());
@@ -42,17 +45,19 @@ class MenuController {
             .map(account -> new UserOption(account.id(), accounts.name(account), accounts.login(account), account.role()))
             .toList();
         model.addAttribute("users", users);
-        model.addAttribute("permissionBundles", bundles.all());
-        model.addAttribute("bundleEditor", bundles.editor(bundle));
-        model.addAttribute("bundleMenus", bundles.availableMenus());
+        model.addAttribute("roles", List.of(Role.TENANT, Role.VENDOR, Role.OWNER, Role.ADMIN));
+        var editor = bundles.editor(bundle, role);
+        model.addAttribute("permissionBundles", bundles.forRole(editor.role()));
+        model.addAttribute("bundleEditor", editor);
+        model.addAttribute("bundleMenus", bundles.availableMenus(editor.role()));
         model.addAttribute("selectedUser", user);
         if (user != null) {
             var account = accounts.get(user);
             var permissions = menus.permissions(user);
             var bundleGrants = menus.bundleGrants(account);
-            boolean landlord = account.role() == Account.Role.OWNER;
-            model.addAttribute("canAssignBundles", landlord);
-            if (landlord) model.addAttribute("assignedBundles", bundles.assigned(user));
+            model.addAttribute("userRole", account.role());
+            model.addAttribute("userBundles", bundles.forRole(account.role()));
+            model.addAttribute("assignedBundles", bundles.assigned(user));
             model.addAttribute("userMenus", Arrays.stream(Menu.values()).filter(menu -> menu.eligible(account.role()))
                 .map(menu -> {
                     boolean granted = bundleGrants.contains(menu);
@@ -64,10 +69,12 @@ class MenuController {
     }
 
     @PostMapping("/admin/menus/permission-bundles")
-    String saveBundle(@RequestParam(required = false) Long id, @RequestParam String name,
+    String saveBundle(@RequestParam(required = false) Long id, @RequestParam Role role, @RequestParam String name,
+                      @RequestParam(defaultValue = "false") boolean defaultForRole,
                       @RequestParam(required = false) Set<Menu> menu, RedirectAttributes redirect) {
-        long bundle = bundles.save(id, name, Objects.requireNonNullElse(menu, Set.of()));
+        long bundle = bundles.save(id, role, name, defaultForRole, Objects.requireNonNullElse(menu, Set.of()));
         redirect.addAttribute("bundle", bundle);
+        redirect.addAttribute("role", role);
         redirect.addFlashAttribute("feedback", "권한 묶음을 저장했습니다.");
         return "redirect:/admin/menus#permission-bundles";
     }
@@ -77,7 +84,7 @@ class MenuController {
                          RedirectAttributes redirect) {
         bundles.assign(user, Objects.requireNonNullElse(bundle, Set.of()));
         redirect.addAttribute("user", user);
-        redirect.addFlashAttribute("feedback", "교사에게 부여한 권한 묶음을 저장했습니다.");
+        redirect.addFlashAttribute("feedback", "사용자에게 부여한 권한 묶음을 저장했습니다.");
         return "redirect:/admin/menus#user-menus";
     }
 
