@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.URI;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -46,6 +47,7 @@ class TextbookLibrary {
     record LessonContent(String title, String skill, int minutes, String goal, List<String> paragraphs,
                          String extension, List<StudyCatalog.Question> questions) {}
     record QueueCounts(String state, int count) {}
+    record Retry(boolean updated, LocalDateTime nextAttempt) {}
 
     @Transactional
     public int register(List<EditionInput> entries, boolean common) {
@@ -121,7 +123,7 @@ class TextbookLibrary {
         }
     }
 
-    Job claim() {
+    Job claim(Duration lease) {
         var now = LocalDateTime.now(clock);
         db.sql("""
             UPDATE tb_textbook_unit SET state='FAILED',claim_token=NULL,lease_until=NULL
@@ -139,7 +141,7 @@ class TextbookLibrary {
             int changed = db.sql("""
                 UPDATE tb_textbook_unit SET state='RUNNING',attempts=attempts+1,claim_token=?,lease_until=?
                 WHERE id=? AND attempts<? AND ((state='QUEUED' AND next_attempt<=?) OR (state='RUNNING' AND lease_until<=?))
-                """).params(token, now.plusMinutes(5), id, MAX_ATTEMPTS, now, now).update();
+                """).params(token, now.plus(lease), id, MAX_ATTEMPTS, now, now).update();
             if (changed == 0) continue;
             return db.sql("SELECT edition_id,attempts,topic,scope_text FROM tb_textbook_unit WHERE id=? AND claim_token=?")
                 .params(id, token).query((rs, n) -> new Job(id, rs.getLong(1), token, rs.getInt(2),
@@ -166,12 +168,21 @@ class TextbookLibrary {
             """).params(LocalDateTime.now(clock), job.editionId(), job.editionId()).update();
     }
 
-    void failed(Job job) {
+    Retry failed(Job job) {
         var next = LocalDateTime.now(clock).plusMinutes(5L * job.attempts() * job.attempts());
-        db.sql("""
+        boolean requeue = job.attempts() < MAX_ATTEMPTS;
+        int changed = db.sql("""
             UPDATE tb_textbook_unit SET state=?,next_attempt=?,claim_token=NULL,lease_until=NULL
             WHERE id=? AND state='RUNNING' AND claim_token=?
-            """).params(job.attempts() >= MAX_ATTEMPTS ? "FAILED" : "QUEUED", next, job.id(), job.token()).update();
+            """).params(requeue ? "QUEUED" : "FAILED", next, job.id(), job.token()).update();
+        return new Retry(changed > 0, changed > 0 && requeue ? next : null);
+    }
+
+    void release(Job job) {
+        db.sql("""
+            UPDATE tb_textbook_unit SET state='QUEUED',attempts=attempts-1,next_attempt=?,claim_token=NULL,lease_until=NULL
+            WHERE id=? AND state='RUNNING' AND claim_token=?
+            """).params(LocalDateTime.now(clock), job.id(), job.token()).update();
     }
 
     int retryFailed() {

@@ -10,6 +10,7 @@
     <section class="panel stack">
         <h2>자동 처리 상태</h2>
         <p th:text="${aiStatus}"></p>
+        <p class="flash alert" th:if="${aiTimeoutStatus != null}" th:text="${aiTimeoutStatus}" role="status"></p>
         <p th:text="${feedStatus}"></p>
         <div class="stats" aria-label="단원 생성 현황">
             <div class="stat" th:each="row : ${counts}">

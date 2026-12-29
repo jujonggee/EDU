@@ -88,6 +88,7 @@ class TextbookController {
         view.populate(model, principal);
         model.addAttribute("counts", library.counts());
         model.addAttribute("aiStatus", automation.aiStatus());
+        model.addAttribute("aiTimeoutStatus", automation.timeoutStatus());
         model.addAttribute("feedStatus", automation.feedStatus());
         return "learning/textbook-admin";
     }

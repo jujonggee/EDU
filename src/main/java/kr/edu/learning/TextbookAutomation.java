@@ -3,10 +3,13 @@ package kr.edu.learning;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
+import java.net.http.HttpConnectTimeoutException;
+import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -17,6 +20,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.dao.DataAccessException;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -28,12 +32,14 @@ class TextbookAutomation {
     private static final String NCIC = "https://ncic.re.kr/bbs/ncicnotice/view/845.do";
     private static final int FEED_LIMIT = 1_000_000;
     private static final Path DEFAULT_FEED = Path.of("data/textbook-feed.json");
+    private static final DateTimeFormatter RETRY_TIME = DateTimeFormatter.ofPattern("MM-dd HH:mm");
     private final TextbookLibrary library;
     private final TextbookAi ai;
     private final ObjectMapper json;
     private final String feed;
     private volatile String feedStatus;
     private volatile boolean aiAvailable;
+    private volatile GenerationTimeout lastTimeout;
 
     TextbookAutomation(TextbookLibrary library, TextbookAi ai, ObjectMapper json,
                        @Value("${edu.textbook.feed}") String feed) {
@@ -46,6 +52,10 @@ class TextbookAutomation {
     }
 
     String feedStatus() { return feedStatus; }
+    String timeoutStatus() {
+        var timeout = lastTimeout;
+        return timeout == null ? null : timeout.message();
+    }
     String aiStatus() {
         if (!ai.configured()) return "로컬 AI 설치 필요 · 기본 학습 자료는 이용할 수 있습니다.";
         return aiAvailable ? "로컬 AI 연결됨 · 대기 단원 자동 생성 중" : "로컬 모델 실행 확인 중";
@@ -113,12 +123,31 @@ class TextbookAutomation {
             aiAvailable = false;
         }
         if (!aiAvailable) return;
-        var job = library.claim();
+        var job = library.claim(ai.generationTimeout().plusMinutes(1));
         if (job == null) return;
         try {
             library.complete(job, ai.generate(job));
+            var timeout = lastTimeout;
+            if (timeout != null && timeout.unitId() == job.id()) lastTimeout = null;
         } catch (InterruptedException error) {
-            Thread.currentThread().interrupt();
+            try {
+                library.release(job);
+            } catch (DataAccessException failure) {
+                LOG.warn("Textbook unit {} will be recovered when its lease expires", job.id());
+            } finally {
+                Thread.currentThread().interrupt();
+            }
+        } catch (HttpTimeoutException error) {
+            var retry = library.failed(job);
+            if (!retry.updated()) return;
+            String reason = error instanceof HttpConnectTimeoutException ? "로컬 AI 연결 시간 초과"
+                : "로컬 AI 응답 시간 초과 (" + ai.generationTimeout().toSeconds() + "초)";
+            var next = retry.nextAttempt();
+            String action = next == null ? "자동 재시도 종료. 실패 단원 재시도를 사용할 수 있습니다."
+                : "자동 재시도 예정 " + RETRY_TIME.format(next);
+            lastTimeout = new GenerationTimeout(job.id(), "단원 #" + job.id() + " · " + reason + " · " + action);
+            LOG.warn("Textbook unit {} timed out ({}, response limit {}s, attempt {}, next retry {})",
+                job.id(), error.getClass().getSimpleName(), ai.generationTimeout().toSeconds(), job.attempts(), next);
         } catch (Exception error) {
             library.failed(job);
             LOG.warn("Textbook unit {} generation failed ({})", job.id(), error.getClass().getSimpleName());
@@ -133,4 +162,6 @@ class TextbookAutomation {
             throw Input.bad("교재 목록의 JSON 형식 또는 항목 값을 확인해 주세요.");
         }
     }
+
+    private record GenerationTimeout(long unitId, String message) {}
 }
