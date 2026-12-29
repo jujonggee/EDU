@@ -10,14 +10,15 @@
     </div>
     <div class="study-progress">
         <span th:text="${grade.label()}"></span>
-        <strong th:text="|${finishedUnits} / ${unitCount} 단원|"></strong>
-        <progress th:value="${finishedUnits}" th:max="${unitCount}" aria-label="선택 학년 풀이 진행률"></progress>
+        <strong th:if="${unitCount > 0}" th:text="|${finishedUnits} / ${unitCount} 단원|"></strong>
+        <progress th:if="${unitCount > 0}" th:value="${finishedUnits}" th:max="${unitCount}" aria-label="선택 학년 풀이 진행률"></progress>
     </div>
 </header>
 <section class="panel stack" aria-labelledby="study-library">
     <div class="section-head">
         <h2 id="study-library">학년별 학습</h2>
         <div class="actions">
+            <a class="button" th:if="${menuAccess['CURRICULUM']}" th:href="@{/admin/curriculum/areas(grade=${grade.number()})}">학습 영역 편집</a>
             <a class="button primary" th:if="${menuAccess['TEXTBOOKS']}" th:href="@{/learn/textbooks(grade=${grade.number()})}">전과목 학습</a>
             <a class="button" th:if="${menuAccess['READING']}" th:href="@{/learn/reading(grade=${grade.number()})}">필독서</a>
             <a th:if="${menuAccess['REPORTS']}" th:href="@{/reports}">학습 리포트</a>
@@ -30,7 +31,6 @@
                         th:value="${option.number()}" th:selected="${option.number() == grade.number()}" th:text="${option.label()}"></option>
             </optgroup>
         </select></label>
-        <input th:if="${subject?.name() == 'READING' or subject?.name() == 'MATH'}" type="hidden" name="subject" th:value="${subject}">
         <button type="submit">학년 보기</button>
     </form>
     <nav class="study-tabs" aria-label="교과 선택">
@@ -38,8 +38,17 @@
         <a th:each="item : ${subjects}" th:href="@{/learn(grade=${grade.number()},subject=${item.name()})}"
            th:attr="aria-current=${item == subject ? 'page' : null}" th:text="${item.label()}"></a>
     </nav>
-    <p th:if="${units.isEmpty()}" class="muted">이 학년의 선택 교과에 등록된 단원이 없습니다. 전체 단원을 확인해 보세요.</p>
+    <p th:if="${units.isEmpty() and textbookAreas.isEmpty()}" class="muted">이 학년에서 표시할 학습 영역이 없습니다.</p>
     <div class="study-grid">
+        <article class="study-tile" th:each="area : ${textbookAreas}" th:attr="data-subject=${area.subject()}">
+            <div class="study-tile-top"><span class="study-subject">교재 학습</span></div>
+            <h3 th:text="${area.subject().label()}"></h3>
+            <div class="study-tile-bottom">
+                <a class="button primary"
+                   th:href="@{/learn/textbooks(grade=${grade.number()},semester=${area.textbookSemester()},subject=${area.subject().name()})}"
+                   th:aria-label="|${area.subject().label()} 교재 보기|">교재 보기</a>
+            </div>
+        </article>
         <article class="study-tile" th:each="unit : ${units}" th:attr="data-subject=${unit.subject()}"
                  th:with="stats=${unitProgress[unit.id()]}">
             <div class="study-tile-top"><span class="study-subject" th:text="${unit.subject().label()}"></span>

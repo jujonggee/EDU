@@ -1,43 +1,13 @@
 :root { --learning-art: url("../brand/ai-learning.jpg"); }
-[data-school="elementary"] {
-    --canvas: #f9f5ff;
-    --line: #e7dff1;
-    --stage-hero: #251a48;
-    --stage-light: #543b7d;
-    --stage-accent: #f2d8f3;
-    --stage-radius: 24px;
-    --reader-size: 1.21rem;
-    --reader-leading: 1.9;
+.learning-area-options { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); margin-top: 14px; }
+.learning-area-options .check {
+    min-height: 50px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 7px 10px;
 }
-[data-grade="1"], [data-grade="2"], [data-grade="3"] { --reader-size: 1.3rem; --reader-leading: 1.98; }
-[data-school="middle"] {
-    --canvas: #f3f4fc;
-    --line: #dee0f0;
-    --stage-hero: #1f234b;
-    --stage-light: #41477b;
-    --stage-accent: #d8defd;
-    --stage-radius: 18px;
-    --reader-size: 1.17rem;
-    --reader-leading: 1.85;
-}
-[data-school="high"] {
-    --canvas: #f4f4fb;
-    --line: #dbdced;
-    --stage-hero: #201a3b;
-    --stage-light: #45376a;
-    --stage-accent: #ded6ff;
-    --stage-radius: 13px;
-    --reader-size: 1.11rem;
-    --reader-leading: 1.85;
-}
-[data-school] .study-hero {
-    background: radial-gradient(ellipse at 92% 18%, var(--stage-light), transparent 65%), var(--stage-hero);
-    border-radius: var(--stage-radius);
-}
-[data-school] .study-kicker { color: var(--stage-accent); }
-[data-school] .study-progress progress { accent-color: var(--stage-accent); }
-[data-school] .study-tile { border-radius: var(--stage-radius); }
-[data-school="elementary"] .study-tile p { font-size: 1rem; line-height: 1.7; }
+.learning-area-options .check:has(:checked) { background: var(--accent-soft); }
+.learning-area-options small { display: block; font-weight: 500; }
 .study-hero.learning-welcome {
     min-height: 254px;
     background:

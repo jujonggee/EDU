@@ -9,6 +9,7 @@ import kr.edu.account.ActivityTracking;
 import kr.edu.account.MenuAccess;
 import kr.edu.account.MenuAccess.Menu;
 import kr.edu.common.Input;
+import kr.edu.common.SchoolGrades;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -53,7 +54,7 @@ class StudyController {
             case READING -> "reading";
             default -> "learn";
         });
-        model.addAttribute("grade", catalog.grade(unit.grade()));
+        model.addAttribute("grade", SchoolGrades.grade(unit.grade()));
         model.addAttribute("submission", UUID.randomUUID());
         model.addAttribute("recentAttempts", study.recent(learner, unit));
         if (result != null) model.addAttribute("result", study.result(learner, unit, result));

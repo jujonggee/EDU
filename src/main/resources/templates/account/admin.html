@@ -11,10 +11,11 @@
     </header>
     <section class="panel table-wrap">
         <table data-mobile-records>
-            <thead><tr><th>ID</th><th>이름</th><th>휴대폰</th><th>역할</th><th>그룹</th><th>상태</th><th data-list-ignore>관리</th></tr></thead>
+            <thead><tr><th>ID</th><th>이름</th><th>휴대폰</th><th>역할</th><th>기본 학년</th><th>그룹</th><th>상태</th><th data-list-ignore>관리</th></tr></thead>
             <tbody><tr th:each="user : ${rows}">
                 <th scope="row" th:text="${user.login}"></th><td th:text="${user.name}"></td><td th:text="${user.phone}"></td>
                 <td th:text="${user.role.label()}"></td>
+                <td th:text="${user.defaultGrade()?.label() ?: '—'}"></td>
                 <td th:text="${user.group?.name ?: '—'}"></td>
                 <td><span class="pill" th:classappend="${user.enabled ? 'success' : 'warning'}" th:text="${user.enabled ? '허용' : '차단'}"></span></td>
                 <td><div class="actions">
@@ -77,7 +78,7 @@
         </div>
         <form method="post" class="stack" autocomplete="off"
               th:action="${edit == null} ? @{/admin/accounts} : @{/admin/accounts/{id}(id=${edit.id})}">
-            <div class="form-grid">
+            <div class="form-grid account-edition">
                 <label>ID<input name="login" required maxlength="40" th:value="${edit?.login}"></label>
                 <label>이름<input name="name" required maxlength="60" th:value="${edit?.name}"></label>
                 <label>휴대폰<input name="phone" type="tel" required maxlength="20" th:value="${edit?.phone}"></label>
@@ -87,6 +88,16 @@
                                 th:selected="${edit != null and edit.role == option}"></option>
                     </select>
                     <input th:if="${edit != null and edit.id == actorId}" type="hidden" name="role" value="ADMIN">
+                </label>
+                <label class="student-default-grade">기본 학년
+                    <select name="defaultGrade" aria-describedby="student-grade-help">
+                        <option value="">미설정</option>
+                        <optgroup th:each="school : ${schools}" th:label="${school.label()}">
+                            <option th:each="grade : ${school.grades()}" th:value="${grade.number()}" th:text="${grade.label()}"
+                                    th:selected="${grade.number() == edit?.defaultGrade()?.number()}"></option>
+                        </optgroup>
+                    </select>
+                    <small id="student-grade-help">학생 계정으로 학습 화면을 열 때 선택되는 학년입니다.</small>
                 </label>
                 <label><span th:text="${edit == null ? '비밀번호' : '새 비밀번호 (선택)'}"></span>
                     <input type="password" name="password" autocomplete="new-password" minlength="12" maxlength="128"

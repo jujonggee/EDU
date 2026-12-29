@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import kr.edu.common.Crypto;
 import kr.edu.common.Input;
+import kr.edu.common.SchoolGrades;
 import kr.edu.integration.Integrations;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -107,6 +108,7 @@ class AccountController {
         var groupList = groups.all();
         model.addAttribute("actorId", admin.id);
         model.addAttribute("roles", Account.Role.values());
+        model.addAttribute("schools", SchoolGrades.schools());
         model.addAttribute("edit", edit == null ? null : rows.stream().filter(row -> row.id() == edit)
             .findFirst().orElseThrow(Input::missing));
         model.addAttribute("rows", rows);
@@ -182,8 +184,9 @@ class AccountController {
     }
 
     private UserRow userRow(Account account, ManagementGroups.Group group) {
+        var grade = account.defaultGrade() == null ? null : SchoolGrades.grade(account.defaultGrade());
         return new UserRow(account.id, accounts.login(account), accounts.name(account), accounts.phone(account),
-            account.role, account.enabled, group);
+            account.role, account.enabled, group, grade);
     }
 
     private static String purpose(String mode) {
@@ -195,5 +198,5 @@ class AccountController {
     }
 
     record UserRow(long id, String login, String name, String phone, Account.Role role, boolean enabled,
-                   ManagementGroups.Group group) { }
+                   ManagementGroups.Group group, SchoolGrades.Grade defaultGrade) { }
 }

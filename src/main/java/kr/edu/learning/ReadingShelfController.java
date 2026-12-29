@@ -2,8 +2,10 @@ package kr.edu.learning;
 
 import java.security.Principal;
 import java.util.Locale;
+import java.util.Objects;
 import kr.edu.account.AccountView;
 import kr.edu.common.Input;
+import kr.edu.common.SchoolGrades;
 import kr.edu.learning.reading.ReadingLibrary;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -29,12 +31,13 @@ class ReadingShelfController {
     }
 
     @GetMapping("/learn/reading")
-    String shelf(@RequestParam(defaultValue = "1") int grade,
+    String shelf(@RequestParam(required = false, name = "grade") Integer requestedGrade,
                  @RequestParam(defaultValue = "") String language,
                  @RequestParam(defaultValue = "") String q, Principal principal, Model model) {
-        long learner = view.populate(model, principal).id();
-        model.addAttribute("grade", catalog.grade(grade));
-        model.addAttribute("schools", catalog.schools());
+        var account = view.populate(model, principal);
+        int grade = requestedGrade != null ? requestedGrade : Objects.requireNonNullElse(account.defaultGrade(), SchoolGrades.FIRST);
+        model.addAttribute("grade", SchoolGrades.grade(grade));
+        model.addAttribute("schools", SchoolGrades.schools());
         model.addAttribute("book", shelf.grade(grade));
         model.addAttribute("editions", library.grade(grade));
         String search = Input.bounded(q.strip(), 100);
@@ -50,7 +53,7 @@ class ReadingShelfController {
             .toList());
         model.addAttribute("originals", catalog.units(grade).stream()
             .filter(unit -> unit.subject() == StudyCatalog.Subject.READING).toList());
-        model.addAttribute("readingProgress", study.progress(learner));
+        model.addAttribute("readingProgress", study.progress(account.id()));
         return "learning/reading-shelf";
     }
 
@@ -62,7 +65,7 @@ class ReadingShelfController {
         int selectedGrade = grade == null ? edition.grade() : grade;
         if (!edition.includes(selectedGrade) || page < 1 || page > edition.pages().size()) throw Input.missing();
         view.populate(model, principal);
-        model.addAttribute("grade", catalog.grade(selectedGrade));
+        model.addAttribute("grade", SchoolGrades.grade(selectedGrade));
         model.addAttribute("edition", edition);
         model.addAttribute("pageNumber", page);
         model.addAttribute("readingPage", edition.pages().get(page - 1));

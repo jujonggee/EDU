@@ -32,6 +32,7 @@ public class Account {
 
     boolean enabled;
     long authVersion;
+    Integer defaultGrade;
 
     protected Account() { }
 
@@ -41,6 +42,7 @@ public class Account {
 
     public boolean enabled() { return enabled; }
 
+    public Integer defaultGrade() { return defaultGrade; }
 
 
 

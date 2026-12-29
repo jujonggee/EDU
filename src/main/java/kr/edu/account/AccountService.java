@@ -10,6 +10,7 @@ import java.util.Locale;
 import java.util.Optional;
 import kr.edu.common.Crypto;
 import kr.edu.common.Input;
+import kr.edu.common.SchoolGrades;
 import kr.edu.integration.Integrations;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationRunner;
@@ -127,6 +128,7 @@ public class AccountService implements UserDetailsService {
         String password = input.fields().getOrDefault("password", "");
         ensureAvailableLogin(crypto.lookup("login", login));
         Account account = build(login, input.required("name", 60), phone, password, role, true);
+        account.defaultGrade = defaultGrade(input, role, null);
         saveAccount(account);
         return account.id();
     }
@@ -145,6 +147,7 @@ public class AccountService implements UserDetailsService {
         boolean loginChanged = !account.loginKey.equals(loginKey);
         boolean phoneChanged = !account.phoneKey.equals(phoneKey);
         boolean roleChanged = account.role != role;
+        account.defaultGrade = defaultGrade(input, role, account.defaultGrade);
         if (roleChanged) {
             db.sql("DELETE FROM tb_guardian WHERE student_id=? OR guardian_id=?").params(id,id).update();
             db.sql("DELETE FROM tb_account_permission_bundle WHERE account_id=?").param(id).update();
@@ -230,6 +233,13 @@ public class AccountService implements UserDetailsService {
         } catch (IllegalArgumentException e) {
             throw Input.bad("사용자 역할을 선택해 주세요.");
         }
+    }
+
+    private static Integer defaultGrade(Input input, Account.Role role, Integer current) {
+        if (role != Account.Role.TENANT) return null;
+        if (!input.fields().containsKey("defaultGrade")) return current;
+        String value = input.get("defaultGrade");
+        return value.isEmpty() ? null : (int) Input.number(value, SchoolGrades.FIRST, SchoolGrades.LAST);
     }
 
     @Transactional

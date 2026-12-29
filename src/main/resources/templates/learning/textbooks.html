@@ -19,11 +19,17 @@
                 <option value="1" th:selected="${semester == 1}">1학기</option>
                 <option value="2" th:selected="${semester == 2}">2학기</option>
             </select></label>
-            <button type="submit">학년·학기 적용</button>
+            <label>교과<select name="subject">
+                <option value="">전체 교과</option>
+                <option th:each="subject : ${subjects}" th:value="${subject.name()}" th:text="${subject.label()}"
+                        th:selected="${subject == selectedSubject}"></option>
+            </select></label>
+            <button type="submit">학년·학기·교과 적용</button>
         </form>
         <form class="filter" method="get" th:action="@{/learn/textbooks}">
             <input type="hidden" name="grade" th:value="${grade.number()}">
             <input type="hidden" name="semester" th:value="${semester}">
+            <input type="hidden" name="subject" th:if="${selectedSubject != null}" th:value="${selectedSubject.name()}">
             <label>과목<select name="course">
                 <option value="">전체 과목</option>
                 <option th:each="course : ${courses}" th:value="${course}" th:text="${course}"

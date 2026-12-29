@@ -32,6 +32,9 @@ final class ActivityRoutes {
         feature("GET", READING, "/learn/reading/books/{id}", "책 본문 열기");
         feature("GET", TEXTBOOKS, "/learn/textbooks/{id}", "교재 판본 열기");
         view(CURRICULUM, "/admin/curriculum");
+        view(CURRICULUM, "/admin/curriculum/areas");
+        change(CURRICULUM, "/admin/curriculum/areas/{grade}", "학년별 학습 영역 저장", "학년:grade");
+        change(CURRICULUM, "/admin/curriculum/areas/{grade}/reset", "학년별 기본 학습 영역 복원", "학년:grade");
         change(CURRICULUM, "/admin/curriculum/import", "교재 판본 등록", "");
         change(CURRICULUM, "/admin/curriculum/retry", "AI 학습 단원 재생성 요청", "");
         change(CURRICULUM, "/admin/curriculum/sync", "교재 판본 목록 확인", "");

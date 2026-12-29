@@ -14,6 +14,7 @@
     <link rel="manifest" th:href="@{/assets/brand/apania.webmanifest}">
     <link rel="stylesheet" th:href="@{/assets/edu.css}">
     <link rel="stylesheet" th:href="@{/assets/learning/experience.css}">
+    <link rel="stylesheet" th:href="@{/assets/learning/grade-theme.css}">
     <script defer th:src="@{/assets/edu.js}"></script>
     <script defer th:src="@{/assets/lists.js}"></script>
     <script th:if="${passkeysEnabled == true}" defer th:src="@{/assets/passkeys.js}"></script>
@@ -21,8 +22,11 @@
     <script defer th:if="${section == 'learn'}" th:src="@{/assets/edu-player.js}"></script>
 </head>
 <body th:classappend="${role == null ? 'public-page' : 'workspace'}"
-      th:attr="data-school=${grade == null ? null : grade.number() <= 6 ? 'elementary' : grade.number() <= 9 ? 'middle' : 'high'},
-               data-grade=${grade == null ? null : grade.number()},data-screen=${section},
+      th:with="layoutGrade=${section == 'error' ? null : (grade != null ? grade : studentGrade)},
+               designGrade=${section == 'learn' or section == 'reading' or section == 'textbooks' or section == 'tutor' or section == 'reports' or section == 'settings' ? layoutGrade : null}"
+      th:attr="data-school=${layoutGrade == null ? null : layoutGrade.number() <= 6 ? 'elementary' : layoutGrade.number() <= 9 ? 'middle' : 'high'},
+               data-grade=${layoutGrade == null ? null : layoutGrade.number()},data-screen=${section},
+               data-grade-theme=${designGrade?.band()},
                data-account-preview=${delegatedLogin == true ? 'true' : null}">
     <a class="skip" href="#main">본문으로 이동</a>
     <aside class="sidebar" th:if="${role != null}">
@@ -42,7 +46,8 @@
             <div class="mobile-menu-panel">
                 <nav aria-label="전체 메뉴"><th:block th:replace="~{common/layout :: menuLinks(${section})}"></th:block></nav>
                 <div class="mobile-profile">
-                    <strong th:text="${displayName}"></strong>
+                    <div><strong th:text="${displayName}"></strong>
+                        <small class="mobile-grade" th:if="${designGrade != null}" th:text="${designGrade.label()}"></small></div>
                     <form method="post" th:action="@{/logout}"><button type="submit" class="quiet">로그아웃</button></form>
                 </div>
             </div>
@@ -55,6 +60,7 @@
         <header class="topbar" th:if="${role != null}">
             <button type="button" data-back hidden><span aria-hidden="true">←</span> 이전 화면</button>
             <span class="topbar-title" th:text="${title}">아빠니아 APANIA</span>
+            <span class="grade-indicator" th:if="${designGrade != null}" th:text="${designGrade.label()}"></span>
             <a th:if="${menuAccess['SETTINGS']}" th:href="@{/settings}" aria-label="계정 설정">계정</a>
         </header>
         <div class="page">

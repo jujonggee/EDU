@@ -1,0 +1,214 @@
+[data-grade-theme="elementary-early"] {
+    --canvas: #fbf5ff;
+    --line: #e6d9f0;
+    --accent: #6934a0;
+    --accent-hover: #552682;
+    --accent-soft: #f0e1fc;
+    --midnight: #271837;
+    --nav-active: #513367;
+    --nav-line: #644a73;
+    --stage-hero: #35204c;
+    --stage-light: #754887;
+    --stage-accent: #f5d7fb;
+    --stage-glow: #e5c9f6;
+    --stage-tile: #f6eaff;
+    --stage-reading: #fff0e9;
+    --stage-math: #ebeeff;
+    --stage-radius: 26px;
+    --stage-control-radius: 14px;
+    --stage-control-height: 48px;
+    --stage-font: 1.12rem;
+    --stage-title: clamp(1.85rem, 4vw, 2.8rem);
+    --stage-gap: 20px;
+    --stage-padding: clamp(17px, 2.6vw, 28px);
+    --stage-card-width: 17rem;
+    --reader-size: 1.32rem;
+    --reader-leading: 1.95;
+}
+
+[data-grade-theme="elementary-late"] {
+    --canvas: #f7f4ff;
+    --line: #e1daf6;
+    --accent: #5540b2;
+    --accent-hover: #422c91;
+    --accent-soft: #ebe4ff;
+    --midnight: #201b43;
+    --nav-active: #41366c;
+    --nav-line: #534974;
+    --stage-hero: #292052;
+    --stage-light: #5f4a96;
+    --stage-accent: #e7dcff;
+    --stage-glow: #dcd3ff;
+    --stage-tile: #f0ebff;
+    --stage-reading: #fcf0f7;
+    --stage-math: #e9eeff;
+    --stage-radius: 21px;
+    --stage-control-radius: 11px;
+    --stage-control-height: 46px;
+    --stage-font: 1.06rem;
+    --stage-title: clamp(1.8rem, 3.6vw, 2.55rem);
+    --stage-gap: 18px;
+    --stage-padding: clamp(16px, 2.5vw, 26px);
+    --stage-card-width: 16rem;
+    --reader-size: 1.23rem;
+    --reader-leading: 1.88;
+}
+
+[data-grade-theme="middle"] {
+    --canvas: #f0f4fc;
+    --line: #d8e1f1;
+    --accent: #2b4f9b;
+    --accent-hover: #203a77;
+    --accent-soft: #e3ecff;
+    --midnight: #172341;
+    --nav-active: #2b426c;
+    --nav-line: #3d5072;
+    --stage-hero: #182947;
+    --stage-light: #355b8f;
+    --stage-accent: #d2e2ff;
+    --stage-glow: #ceddf7;
+    --stage-tile: #edf3ff;
+    --stage-reading: #f1edfa;
+    --stage-math: #e6f0fd;
+    --stage-radius: 17px;
+    --stage-control-radius: 9px;
+    --stage-control-height: 44px;
+    --stage-font: 1rem;
+    --stage-title: clamp(1.75rem, 3.3vw, 2.45rem);
+    --stage-gap: 16px;
+    --stage-padding: clamp(16px, 2.4vw, 25px);
+    --stage-card-width: 15rem;
+    --reader-size: 1.17rem;
+    --reader-leading: 1.85;
+}
+
+[data-grade-theme="high"] {
+    --canvas: #f3f2f7;
+    --line: #dddae7;
+    --accent: #493880;
+    --accent-hover: #33245f;
+    --accent-soft: #eae5f5;
+    --midnight: #201d32;
+    --nav-active: #3b3454;
+    --nav-line: #4e4662;
+    --stage-hero: #231e37;
+    --stage-light: #4a3e66;
+    --stage-accent: #e7defa;
+    --stage-glow: #dbd3eb;
+    --stage-tile: #f1eef8;
+    --stage-reading: #f5f0f6;
+    --stage-math: #eceef8;
+    --stage-radius: 13px;
+    --stage-control-radius: 7px;
+    --stage-control-height: 42px;
+    --stage-font: 1rem;
+    --stage-title: clamp(1.75rem, 3vw, 2.35rem);
+    --stage-gap: 14px;
+    --stage-padding: clamp(15px, 2.2vw, 23px);
+    --stage-card-width: 14rem;
+    --reader-size: 1.13rem;
+    --reader-leading: 1.8;
+}
+
+[data-grade-theme] {
+    background: radial-gradient(ellipse at 100% 0, var(--stage-glow), transparent 36rem), var(--canvas);
+    font-size: var(--stage-font);
+}
+[data-grade-theme] .sidebar {
+    background: radial-gradient(ellipse at 0 0, var(--nav-active), transparent 55%), var(--midnight);
+}
+[data-grade-theme] .sidebar nav a {
+    display: flex;
+    align-items: center;
+    min-height: var(--stage-control-height);
+    border-radius: var(--stage-control-radius);
+    line-height: 1.35;
+}
+[data-grade-theme] .sidebar nav a[aria-current="page"] { box-shadow: inset 3px 0 var(--stage-accent); }
+[data-grade-theme] .topbar-title { min-width: 0; overflow-wrap: anywhere; }
+.grade-indicator {
+    flex: 0 0 auto;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    padding: 4px 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 750;
+    font-size: .87rem;
+}
+.mobile-grade { display: block; color: #ded8f3; }
+
+[data-grade-theme] main { gap: var(--stage-gap); }
+[data-grade-theme] main h1 { font-size: var(--stage-title); word-break: keep-all; overflow-wrap: anywhere; }
+[data-grade-theme] main :is(.panel, .stat, .reader-paper, .study-tile, .study-progress) { border-radius: var(--stage-radius); }
+[data-grade-theme] main :is(.panel:not(.reader-paper), .study-tile) { padding: var(--stage-padding); }
+[data-grade-theme] main :is(.study-tile, .panel) { word-break: keep-all; overflow-wrap: anywhere; }
+[data-grade-theme] main :is(button, .button, select, input:not([type="checkbox"], [type="radio"], [type="hidden"]), .study-tabs a, .study-choice) {
+    min-height: var(--stage-control-height);
+    border-radius: var(--stage-control-radius);
+}
+[data-grade-theme] main .primary { background: var(--accent); }
+[data-grade-theme] main .primary:hover { background: var(--accent-hover); }
+[data-grade-theme] main label { font-size: .94em; }
+[data-grade-theme] main .study-tabs a { display: inline-flex; align-items: center; }
+[data-grade-theme] main .reader-pagination summary { min-height: var(--stage-control-height); }
+[data-grade-theme] main .study-hero:not(.learning-welcome) {
+    background: radial-gradient(ellipse at 92% 18%, var(--stage-light), transparent 66%), var(--stage-hero);
+}
+[data-grade-theme] main .study-hero { border-radius: var(--stage-radius); }
+[data-grade-theme] main .study-kicker { color: var(--stage-accent); }
+[data-grade-theme] main .study-progress progress { accent-color: var(--stage-accent); }
+[data-grade-theme] main .page-heading {
+    min-height: 84px;
+    padding: var(--stage-padding);
+    border: 1px solid var(--line);
+    border-radius: var(--stage-radius);
+    background: linear-gradient(110deg, var(--stage-tile), var(--paper) 75%);
+}
+[data-grade-theme] main .study-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--stage-card-width)), 1fr));
+    gap: var(--stage-gap);
+}
+[data-grade-theme] main .study-tile { background: linear-gradient(146deg, var(--stage-tile), var(--paper) 80%); }
+[data-grade-theme] main .study-tile[data-subject="READING"] { background: linear-gradient(146deg, var(--stage-reading), var(--paper) 80%); }
+[data-grade-theme] main .study-tile[data-subject="MATH"] { background: linear-gradient(146deg, var(--stage-math), var(--paper) 80%); }
+[data-grade-theme] main thead { background: var(--stage-tile); }
+[data-grade-theme="elementary-early"] :is(.study-tile h3, .panel h2) { font-size: 1.3rem; }
+[data-grade-theme="elementary-early"] .study-question legend { font-size: 1.04em; }
+[data-grade-theme="elementary-early"] main .study-choice input { width: 1.25rem; height: 1.25rem; }
+[data-grade-theme="elementary-early"] main .study-hero {
+    border: 1px solid var(--line);
+    color: var(--ink);
+}
+[data-grade-theme="elementary-early"] main .study-hero:not(.learning-welcome) {
+    background: radial-gradient(ellipse at 90% 8%, #fadeef, transparent 58%), linear-gradient(120deg, #f8efff, #ebe0fd);
+}
+[data-grade-theme="elementary-early"] main .learning-welcome {
+    background:
+        linear-gradient(90deg, #f8efff 0%, #f5e8fe 42%, #eeddfbd9 51%, #6a4c9960 69%, #35204c26),
+        var(--learning-art) right 64% / auto 165% no-repeat,
+        #f8efff;
+}
+[data-grade-theme="elementary-early"] main .study-kicker { color: var(--accent); }
+[data-grade-theme="elementary-early"] main :is(.study-progress, .ai-label) {
+    border-color: var(--line);
+    background: #fffffff0;
+    color: var(--ink);
+}
+[data-grade-theme="elementary-early"] main .study-progress progress { accent-color: var(--accent); }
+[data-grade-theme="elementary-early"] main .ai-label:hover { background: var(--accent-soft); }
+[data-grade-theme="elementary-early"] main .ai-label::before { background: var(--accent); box-shadow: none; }
+[data-grade-theme="high"] main :is(.study-kicker, .study-progress strong, th, td) { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 750px) {
+    [data-grade-theme] main :is(button, .button, select, input:not([type="checkbox"], [type="radio"], [type="hidden"])) {
+        min-height: max(44px, var(--stage-control-height));
+    }
+    [data-grade-theme] .mobile-menu-panel nav a { min-height: max(44px, var(--stage-control-height)); }
+    [data-grade-theme="elementary-early"] main .learning-welcome {
+        background:
+            linear-gradient(105deg, #f8efff 27%, #f8effff0 58%, #f1e5fddb 82%, #eaddfba8),
+            var(--learning-art) right bottom / auto 125% no-repeat,
+            #f8efff;
+    }
+}
