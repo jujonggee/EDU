@@ -1,4 +1,4 @@
-param([switch]$Initialize)
+param([switch]$Initialize, [switch]$Caddy)
 
 $ErrorActionPreference = 'Stop'
 if (-not $env:JAVA_HOME) {
@@ -15,7 +15,7 @@ try {
     if (-not (Test-Path -LiteralPath '.\config\database.properties' -PathType Leaf)) {
         throw 'Create config/database.properties with the MariaDB connection settings.'
     }
-    $env:SPRING_PROFILES_ACTIVE = 'database-local'
+    $env:SPRING_PROFILES_ACTIVE = if ($Caddy) { 'caddy' } else { 'database-local' }
     if ($Initialize) {
         $env:EDU_BOOTSTRAP_LOGIN = Read-Host 'Administrator ID (4-40 characters)'
         $env:EDU_BOOTSTRAP_PHONE = Read-Host 'Administrator phone'

@@ -54,7 +54,10 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\run-local.ps1
 - 운영 서버와 Caddy를 같은 PC에서 실행한다면 [Caddyfile](src/main/caddy/Caddyfile)의 도메인으로 접속하고, Spring 앱에 `caddy` 프로필을 적용합니다. 예시는 리포지터리에 들어 있는 도메인입니다. 다른 도메인을 사용하면 `APANIA_DOMAIN`과 `EDU_SECURITY_PASSKEY_ORIGIN`을 실제 주소에 맞추고, DNS와 HTTPS 인증서가 준비되어 있어야 합니다.
 
 ```powershell
-# Spring 앱 실행 터미널
+# Gradle로 실행할 경우
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\run-local.ps1 -Caddy
+
+# JAR로 실행할 경우
 $env:SPRING_PROFILES_ACTIVE = 'caddy'
 $env:EDU_SECURITY_PASSKEY_ORIGIN = 'https://my-edu.duckdns.org'
 & "$env:JAVA_HOME\bin\java.exe" -jar .\build\libs\edu-0.1.0.jar
