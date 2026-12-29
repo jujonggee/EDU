@@ -16,7 +16,12 @@ class ReadingShelf {
                 String focus, List<String> paragraphs, String extension, List<StudyCatalog.Question> questions) {
         public String unitId() { return "shelf-" + grade; }
     }
-    record Recommendation(int grade, String title, String author, String genre, String language, String source) {}
+    private static final String LIBRARY_CATALOG =
+        "https://www.nlcy.go.kr/NLCY/contents/C61000000000.do?detailSearch=true&pageNum=1&pageSize=10&isbnOp=isbn&isbnCode=";
+
+    record Recommendation(int grade, String title, String author, String genre, String language, String source) {
+        public boolean libraryListing() { return source.startsWith(LIBRARY_CATALOG); }
+    }
 
     private final Map<String, Book> books;
     private final Map<Integer, List<Recommendation>> pool;
@@ -36,7 +41,7 @@ class ReadingShelf {
             if (entries.stream().anyMatch(item -> item.grade() < 1 || item.grade() > 12
                     || item.title().isBlank() || item.author().isBlank() || item.genre().isBlank()
                     || !List.of("한국어", "영어").contains(item.language())
-                    || !item.source().matches("https://(?:www\\.gutenberg\\.org/ebooks/[0-9]+|ko\\.wikisource\\.org/wiki/[^\\s]+)"))) {
+                    || !validSource(item.source()))) {
                 throw new IllegalStateException("Invalid reading recommendation");
             }
             pool = entries.stream().collect(Collectors.groupingBy(Recommendation::grade,
@@ -48,6 +53,11 @@ class ReadingShelf {
                 }
             }
         }
+    }
+
+    private static boolean validSource(String source) {
+        return source.matches("https://(?:www\\.gutenberg\\.org/ebooks/[0-9]+|ko\\.wikisource\\.org/wiki/[^\\s]+)")
+            || (source.startsWith(LIBRARY_CATALOG) && source.substring(LIBRARY_CATALOG.length()).matches("[0-9]{13}"));
     }
 
     Book grade(int grade) { return books.get("shelf-" + grade); }

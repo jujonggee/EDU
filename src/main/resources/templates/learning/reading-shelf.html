@@ -50,10 +50,11 @@
             <h2 id="reading-pool">추천 읽기 목록</h2>
             <span class="muted" th:text="|${recommendations.size()} / ${poolSize}편|"></span>
         </div>
+        <p class="muted">작품 제목을 선택하면 원문 또는 도서관 소장 정보를 볼 수 있습니다.</p>
         <form class="filter" method="get" th:action="@{/learn/reading} + '#reading-pool'">
             <input type="hidden" name="grade" th:value="${grade.number()}">
             <label>제목·저자·장르<input type="search" name="q" maxlength="100" th:value="${search}"></label>
-            <label>원문 언어<select name="language">
+            <label>도서 언어<select name="language">
                 <option value="">전체 언어</option>
                 <option th:each="language : ${languages}" th:value="${language}" th:text="${language}"
                         th:selected="${language == selectedLanguage}"></option>
@@ -65,10 +66,13 @@
         <div class="table-wrap" th:unless="${recommendations.isEmpty()}">
             <table>
                 <thead><tr><th scope="col">작품</th><th scope="col">작가</th><th scope="col">장르</th>
-                    <th scope="col">원문 언어</th></tr></thead>
+                    <th scope="col">언어</th></tr></thead>
                 <tbody>
                     <tr th:each="item : ${recommendations}">
-                        <th scope="row"><a th:href="${item.source()}" th:text="${item.title()}"></a></th>
+                        <th scope="row">
+                            <a th:href="${item.source()}" th:text="${item.title()}"></a>
+                            <small class="muted" th:if="${item.libraryListing()}">· 도서관 소장 정보</small>
+                        </th>
                         <td th:text="${item.author()}"></td>
                         <td th:text="${item.genre()}"></td>
                         <td th:text="${item.language()}"></td>
