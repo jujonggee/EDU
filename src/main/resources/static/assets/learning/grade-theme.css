@@ -151,7 +151,7 @@
 [data-grade-theme] main .primary:hover { background: var(--accent-hover); }
 [data-grade-theme] main label { font-size: .94em; }
 [data-grade-theme] main .study-tabs a { display: inline-flex; align-items: center; }
-[data-grade-theme] main .reader-pagination summary { min-height: var(--stage-control-height); }
+[data-grade-theme] main .reader-contents summary { min-height: var(--stage-control-height); }
 [data-grade-theme] main .study-hero:not(.learning-welcome) {
     background: radial-gradient(ellipse at 92% 18%, var(--stage-light), transparent 66%), var(--stage-hero);
 }

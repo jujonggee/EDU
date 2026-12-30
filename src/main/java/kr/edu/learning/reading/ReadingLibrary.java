@@ -3,6 +3,7 @@ package kr.edu.learning.reading;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +22,7 @@ public class ReadingLibrary {
     }
 
     public record Edition(String id, int grade, Integer throughGrade, String title, String genre, String description,
-                          String rights, List<Page> pages) {
+                          String rights, List<Page> pages, String author, URI source) {
         public Edition {
             if (throughGrade == null) throughGrade = grade;
             pages = List.copyOf(pages);
@@ -34,10 +35,10 @@ public class ReadingLibrary {
     private final Map<Integer, List<Edition>> byGrade;
 
     ReadingLibrary(ObjectMapper json) throws IOException {
-        List<Edition> entries = new ArrayList<>();
-        try (var stream = new ClassPathResource("learning/reading/editions.json").getInputStream()) {
-            entries.addAll(json.readValue(stream, new TypeReference<List<Edition>>() {}));
-        }
+        List<Edition> recommendations = readEditions(json, "public-editions.json");
+        List<Edition> entries = new ArrayList<>(recommendations);
+        entries.addAll(readEditions(json, "recommended-editions.json"));
+        entries.addAll(readEditions(json, "editions.json"));
         entries.addAll(collection("elementary-early", 1, 3));
         entries.addAll(collection("elementary-upper", 4, 6));
         entries.addAll(collection("middle", 7, 9));
@@ -45,16 +46,27 @@ public class ReadingLibrary {
         if (entries.stream().anyMatch(edition -> !edition.id().matches("[a-z0-9-]{1,48}")
                 || edition.grade() < 1 || edition.throughGrade() > 12 || edition.grade() > edition.throughGrade()
                 || edition.title().isBlank() || edition.description().isBlank() || edition.genre().isBlank()
-                || edition.rights().isBlank() || edition.pages().size() < 2
+                || edition.rights().isBlank() || edition.pages().isEmpty()
                 || edition.pages().stream().anyMatch(page -> page.heading().isBlank() || page.paragraphs().isEmpty()
                     || page.paragraphs().stream().anyMatch(String::isBlank)))) {
             throw new IllegalStateException("Invalid reading edition");
         }
+        if (recommendations.stream().anyMatch(edition -> edition.author() == null || edition.author().isBlank()
+                || edition.source() == null || !"https".equals(edition.source().getScheme())
+                || !"ko.wikisource.org".equals(edition.source().getHost()))) {
+            throw new IllegalStateException("Missing public edition attribution");
+        }
         editions = entries.stream().collect(Collectors.toUnmodifiableMap(Edition::id, Function.identity()));
         byGrade = IntStream.rangeClosed(1, 12).boxed().collect(Collectors.toUnmodifiableMap(Function.identity(),
-            grade -> entries.stream().filter(edition -> edition.includes(grade)).toList()));
-        if (byGrade.values().stream().anyMatch(books -> books.size() < 20)) {
+            grade -> recommendations.stream().filter(edition -> edition.includes(grade)).toList()));
+        if (byGrade.values().stream().anyMatch(List::isEmpty)) {
             throw new IllegalStateException("Missing recommended reading editions");
+        }
+    }
+
+    private static List<Edition> readEditions(ObjectMapper json, String name) throws IOException {
+        try (var stream = new ClassPathResource("learning/reading/" + name).getInputStream()) {
+            return json.readValue(stream, new TypeReference<List<Edition>>() {});
         }
     }
 
@@ -70,7 +82,7 @@ public class ReadingLibrary {
             for (int index = 4; index < fields.length; index += 2) {
                 pages.add(new Page(fields[index], List.of(fields[index + 1].split(" ☆ ", -1))));
             }
-            return new Edition(fields[0], grade, throughGrade, fields[1], fields[2], fields[3], "edu 창작 읽기 자료 전문", pages);
+            return new Edition(fields[0], grade, throughGrade, fields[1], fields[2], fields[3], "edu 창작 읽기 자료 전문", pages, null, null);
         }).toList();
     }
 

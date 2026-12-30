@@ -21,20 +21,20 @@
     </section>
     <section class="panel stack" aria-labelledby="full-editions">
         <div class="section-head">
-            <h2 id="full-editions">바로 읽기</h2>
+            <h2 id="full-editions">바로 보기</h2>
             <p class="muted" th:text="|${grade.label()} 권장 도서 ${editions.size()}편|"></p>
         </div>
         <div class="study-grid reading-editions">
             <article class="study-tile" data-subject="READING" th:each="edition : ${editions}">
                 <div class="study-tile-top">
                     <span class="study-subject" th:text="${edition.genre()}"></span>
-                    <span class="muted" th:text="|${edition.pages().size()}쪽|"></span>
+                    <span class="muted" th:text="${edition.author()}"></span>
                 </div>
                 <h3 th:text="${edition.title()}"></h3>
                 <p th:text="${edition.description()}"></p>
                 <div class="study-tile-bottom">
                     <a class="button primary" th:href="@{/learn/reading/books/{id}(id=${edition.id()},grade=${grade.number()})}"
-                       th:attr="aria-label=|${edition.title()} 첫 쪽 읽기|">첫 쪽 읽기</a>
+                       th:attr="aria-label=|${edition.title()} 바로 보기|">바로 보기</a>
                 </div>
             </article>
         </div>
@@ -69,7 +69,7 @@
             <h2 id="reading-pool">추천 도서 정보</h2>
             <span class="muted" th:text="|${recommendations.size()} / ${poolSize}편|"></span>
         </div>
-        <p class="muted">추천 목록의 제목과 저자를 검색할 수 있습니다. 바로 읽기에서 창작 자료의 전체 본문을 읽을 수 있습니다.</p>
+        <p class="muted">추천 목록의 제목과 저자를 검색할 수 있습니다. 바로 보기에서 무료 공개 판본의 전체 본문을 읽을 수 있습니다.</p>
         <form class="filter" method="get" th:action="@{/learn/reading} + '#reading-pool'">
             <input type="hidden" name="grade" th:value="${grade.number()}">
             <label>제목·저자·장르<input type="search" name="q" maxlength="100" th:value="${search}"></label>

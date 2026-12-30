@@ -58,17 +58,19 @@ class ReadingShelfController {
     }
 
     @GetMapping("/learn/reading/books/{id}")
-    String read(@PathVariable String id, @RequestParam(defaultValue = "1") int page,
-                @RequestParam(required = false) Integer grade,
-                Principal principal, Model model) {
+    String read(@PathVariable String id, @RequestParam(required = false) Integer page,
+                @RequestParam(required = false) Integer grade, Principal principal, Model model) {
         var edition = library.edition(id);
         int selectedGrade = grade == null ? edition.grade() : grade;
-        if (!edition.includes(selectedGrade) || page < 1 || page > edition.pages().size()) throw Input.missing();
+        if (!edition.includes(selectedGrade) || (page != null && (page < 1 || page > edition.pages().size()))) {
+            throw Input.missing();
+        }
+        if (page != null) {
+            return "redirect:/learn/reading/books/" + edition.id() + "?grade=" + selectedGrade + "#page-" + page;
+        }
         view.populate(model, principal);
         model.addAttribute("grade", SchoolGrades.grade(selectedGrade));
         model.addAttribute("edition", edition);
-        model.addAttribute("pageNumber", page);
-        model.addAttribute("readingPage", edition.pages().get(page - 1));
         return "learning/reading/reader";
     }
 }

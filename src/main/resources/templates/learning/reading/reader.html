@@ -7,34 +7,34 @@
         <div>
             <p class="study-kicker" th:text="|${grade.label()} · ${edition.genre()}|"></p>
             <h1 th:text="${edition.title()}"></h1>
+            <p th:if="${edition.author() != null}" th:text="${edition.author()}"></p>
             <p th:text="${edition.rights()}"></p>
         </div>
         <div class="study-progress">
-            <strong th:text="|${pageNumber} / ${edition.pages().size()}쪽|"></strong>
-            <progress th:value="${pageNumber}" th:max="${edition.pages().size()}" aria-label="현재 읽는 페이지"></progress>
+            <strong th:text="${edition.pages().size() == 1 ? '전문' : '전체 ' + edition.pages().size() + '장'}"></strong>
         </div>
     </header>
-    <article class="panel reader-paper" aria-labelledby="chapter">
-        <h2 id="chapter" th:text="${readingPage.heading()}"></h2>
-        <p th:each="paragraph : ${readingPage.paragraphs()}" th:text="${paragraph}"></p>
-    </article>
-    <nav class="reader-pagination" aria-label="책 페이지">
-        <a class="button" th:if="${pageNumber > 1}" rel="prev"
-           th:href="@{/learn/reading/books/{id}(id=${edition.id()},grade=${grade.number()},page=${pageNumber - 1})}">← 이전 쪽</a>
+    <p class="muted" th:if="${edition.source() != null}">
+        본문 출처 <a th:href="${edition.source()}">한국어 위키문헌</a> 기여자 ·
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko">전사본 이용 조건</a>
+    </p>
+    <nav class="panel reader-contents" aria-label="목차" th:if="${edition.pages().size() > 1}">
         <details>
             <summary>목차</summary>
             <ol>
                 <li th:each="chapter, row : ${edition.pages()}">
-                    <a th:href="@{/learn/reading/books/{id}(id=${edition.id()},grade=${grade.number()},page=${row.count})}"
-                       th:attr="aria-current=${row.count == pageNumber ? 'page' : null}"
-                       th:text="${chapter.heading()}"></a>
+                    <a th:href="|#page-${row.count}|" th:text="${chapter.heading()}"></a>
                 </li>
             </ol>
         </details>
-        <a class="button primary" th:if="${pageNumber < edition.pages().size()}" rel="next"
-           th:href="@{/learn/reading/books/{id}(id=${edition.id()},grade=${grade.number()},page=${pageNumber + 1})}">다음 쪽 →</a>
-        <a class="button primary" th:if="${pageNumber == edition.pages().size()}"
-           th:href="@{/learn/reading(grade=${grade.number()})}">끝 · 책장으로</a>
     </nav>
+    <article class="panel reader-paper" th:each="chapter, row : ${edition.pages()}"
+             th:id="|page-${row.count}|" th:attr="aria-labelledby=|chapter-${row.count}|">
+        <h2 th:id="|chapter-${row.count}|" th:text="${chapter.heading()}"></h2>
+        <p th:each="paragraph : ${chapter.paragraphs()}" th:text="${paragraph}"></p>
+    </article>
+    <div class="actions">
+        <a class="button primary" th:href="@{/learn/reading(grade=${grade.number()})}">책장으로</a>
+    </div>
 </main></body>
 </html>

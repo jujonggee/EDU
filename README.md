@@ -42,7 +42,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\run-local.ps1
 ### 학년·학기·출판사별 교재와 AI 생성
 
 - **전과목 학습**에서 학년·학기·과목·출판사를 선택합니다. 초1~고3의 교과 공통 과정 394개와 등록된 출판사 교재 20종에 바로 열 수 있는 AI 기본 학습 자료를 제공합니다. 개념·예시를 읽고 확인 문제를 풀면 학습 리포트에 반영됩니다. 선택과목 개설 학년과 학기는 학교별로 다를 수 있습니다. 등록 교재는 [교과용도서 수정·보완 시스템](https://www.textbook.or.kr/search/searchAll.do)의 공개 서지에 연결합니다.
-- **필독서**의 **바로 읽기**에는 학년별 edu 창작 자료 20편이 있습니다. 학년별 전용 본문은 [`learning/reading/editions.json`](src/main/resources/learning/reading/editions.json)에, 초등 저학년·고학년, 중등, 고등에서 공동으로 권장하는 단편은 [`learning/reading/collections`](src/main/resources/learning/reading/collections)에 둡니다. 본문을 추가할 때는 직접 제작했거나 게시 권한을 확인한 판본만 등록하고 권리 근거를 기록합니다. [`reading-pool.json`](src/main/resources/learning/reading-pool.json)은 추천 도서 서지 목록이며, [`reading-shelf.json`](src/main/resources/learning/reading-shelf.json)은 독후 활동용 미리 읽기 자료입니다.
+- **필독서**의 **바로 보기**는 초등 1학년부터 고등 3학년까지 선택한 학년에 맞는 무료 공개 판본의 전문을 제공합니다. [`public-editions.json`](src/main/resources/learning/reading/public-editions.json)에 추천 학년, 저자, 위키문헌 판본 링크와 본문을 등록합니다. 앱은 원문의 문단과 장 순서를 유지하고 출처 사이트의 탐색 메뉴 및 라이선스 상자를 본문에서 제외합니다. 기존 edu 창작 자료는 기존 링크로 읽을 수 있습니다. [`reading-pool.json`](src/main/resources/learning/reading-pool.json)은 추천 도서 서지 목록이며, [`reading-shelf.json`](src/main/resources/learning/reading-shelf.json)은 독후 활동용 미리 읽기 자료입니다.
 
 메뉴 관리의 **역할별 권한 묶음**에서 학생·학부모·교사·관리자에 맞는 메뉴를 선택합니다. 역할 전체에 기본 적용하면 적용된 묶음에 포함된 메뉴만 열립니다. **사용자 지정 묶음**을 저장하면 해당 계정은 자신의 묶음 선택을 따릅니다. 선택을 모두 해제해 저장하면 묶음 권한도 모두 회수됩니다. **역할 설정 따르기**로 개인 묶음 제한을 해제할 수 있습니다.
 
